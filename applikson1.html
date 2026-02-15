@@ -1,0 +1,4243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APPLIKSON - Gestion des Absences & Congés</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: #f8f9fa;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            min-height: 100vh;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .sidebar .nav-link.active {
+            background: white;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        
+        /* Cards */
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        /* Badges */
+        .badge-statut {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-en-attente {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-valide {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-refuse {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-conge {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .badge-absence {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-retard {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-maladie {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        /* Notifications */
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+        
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .notification-item.unread {
+            background: #e8f0fe;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        /* Gap alert */
+        .gap-alert {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        /* Modal */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        
+        /* Boutons */
+        .btn-primary {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            border: none;
+            border-radius: 10px;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            border: none;
+            border-radius: 10px;
+        }
+        
+        .btn-conge {
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 10px;
+        }
+        
+        .btn-absence {
+            background: #e67e22;
+            color: white;
+            border: none;
+            border-radius: 10px;
+        }
+        
+        .btn-retard {
+            background: #f39c12;
+            color: white;
+            border: none;
+            border-radius: 10px;
+        }
+        
+        .btn-maladie {
+            background: #1abc9c;
+            color: white;
+            border: none;
+            border-radius: 10px;
+        }
+        
+        /* Tabs internes */
+        .internal-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+        
+        .internal-tab {
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .internal-tab:hover {
+            background: #e9ecef;
+        }
+        
+        .internal-tab.active {
+            background: #2c3e50;
+            color: white;
+        }
+        
+        /* Arbre des départements */
+        .dept-tree {
+            padding: 10px;
+        }
+        
+        .dept-node {
+            padding: 10px 15px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .dept-node .poste-list {
+            margin-left: 30px;
+            padding: 10px;
+        }
+        
+        .poste-item {
+            padding: 8px 12px;
+            margin: 3px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #95a5a6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Solde congés */
+        .solde-card {
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .solde-number {
+            font-size: 48px;
+            font-weight: bold;
+        }
+        
+        /* Filtres */
+        .filter-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline-item {
+            padding: 10px 20px;
+            margin: 10px 0;
+            border-left: 3px solid #3498db;
+            background: #f8f9fa;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        /* Calendrier */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 20px;
+        }
+        
+        .calendar-day {
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            min-height: 100px;
+            border-radius: 5px;
+            background: white;
+        }
+        
+        .calendar-day.today {
+            background: #e8f0fe;
+            border: 2px solid #3498db;
+        }
+        
+        .calendar-day .day-number {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .absence-event {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin: 2px 0;
+        }
+        
+        .conge-event {
+            background: #cce5ff;
+            color: #004085;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin: 2px 0;
+        }
+        
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                padding: 20px;
+            }
+        }
+        
+        /* Animations */
+        .fade-enter {
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+
+<!-- =============================================
+     APPLICATION PRINCIPALE
+============================================= -->
+<div class="container-fluid">
+    <div class="row">
+        <!-- =========================================
+             SIDEBAR
+        ========================================= -->
+        <div class="col-md-2 p-0 sidebar">
+            <div class="p-3">
+                <h4 class="text-white text-center mb-4">
+                    <i class="fas fa-calendar-check me-2"></i>APPLIKSON
+                </h4>
+                
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" onclick="showTab('dashboard')" id="link-dashboard">
+                        <i class="fas fa-home"></i> Tableau de bord
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('employes')" id="link-employes">
+                        <i class="fas fa-users"></i> Employés
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('departements')" id="link-departements">
+                        <i class="fas fa-building"></i> Départements & Postes
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('postes')" id="link-postes">
+                        <i class="fas fa-briefcase"></i> Gestion des postes
+                    </a>
+                    
+                    <hr class="bg-white opacity-25">
+                    
+                    <a class="nav-link" href="#" onclick="showTab('demandes-conge')" id="link-demandes-conge">
+                        <i class="fas fa-umbrella-beach"></i> Demandes de congé
+                        <span class="badge bg-warning ms-2" id="badge-demandes-conge">0</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('gestion-conge')" id="link-gestion-conge">
+                        <i class="fas fa-check-circle"></i> Gestion des congés
+                        <span class="badge bg-info ms-2" id="badge-conge-attente">0</span>
+                    </a>
+                    
+                    <hr class="bg-white opacity-25">
+                    
+                    <a class="nav-link" href="#" onclick="showTab('declarations-absence')" id="link-declarations-absence">
+                        <i class="fas fa-calendar-times"></i> Déclarations d'absence
+                        <span class="badge bg-danger ms-2" id="badge-declarations-absence">0</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('gestion-absence')" id="link-gestion-absence">
+                        <i class="fas fa-exclamation-triangle"></i> Gestion des absences
+                        <span class="badge bg-danger ms-2" id="badge-absence-attente">0</span>
+                    </a>
+                    
+                    <hr class="bg-white opacity-25">
+                    
+                    <a class="nav-link" href="#" onclick="showTab('calendrier')" id="link-calendrier">
+                        <i class="fas fa-calendar-alt"></i> Calendrier
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('gaps')" id="link-gaps">
+                        <i class="fas fa-exclamation-triangle"></i> Gaps critiques
+                        <span class="badge bg-danger ms-2" id="badge-gaps">0</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('notifications')" id="link-notifications">
+                        <i class="fas fa-bell"></i> Notifications
+                        <span class="badge bg-primary ms-2" id="badge-notifications">0</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('configuration')" id="link-configuration">
+                        <i class="fas fa-cog"></i> Configuration
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('rapports')" id="link-rapports">
+                        <i class="fas fa-chart-bar"></i> Rapports
+                    </a>
+                    <a class="nav-link" href="#" onclick="showTab('profil')" id="link-profil">
+                        <i class="fas fa-user"></i> Mon profil
+                    </a>
+                </nav>
+            </div>
+        </div>
+        
+        <!-- =========================================
+             MAIN CONTENT
+        ========================================= -->
+        <div class="col-md-10 p-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 id="page-title">Tableau de bord</h2>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Notifications -->
+                    <div class="dropdown">
+                        <button class="btn btn-light position-relative" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notif-count">0</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" style="width: 350px;" id="notifications-dropdown">
+                            <li class="dropdown-header d-flex justify-content-between align-items-center">
+                                <span>Notifications</span>
+                                <button class="btn btn-sm btn-primary" onclick="markAllAsRead()">Tout marquer lu</button>
+                            </li>
+                            <div id="notifications-list" style="max-height: 400px; overflow-y: auto;"></div>
+                        </ul>
+                    </div>
+                    
+                    <!-- Profil -->
+                    <div class="dropdown">
+                        <button class="btn btn-light" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i> <span id="user-name">Admin</span>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="showTab('profil')"><i class="fas fa-user me-2"></i>Mon profil</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="showTab('mon-solde-conge')"><i class="fas fa-umbrella-beach me-2"></i>Mon solde congés</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alertes -->
+            <div id="alert-container"></div>
+            
+            <!-- =========================================
+                 TAB 1: TABLEAU DE BORD
+            ========================================= -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="row g-4 mb-4" id="dashboard-stats"></div>
+                
+                <!-- Graphique -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-8">
+                        <div class="table-container">
+                            <h5 class="mb-3">Évolution des absences</h5>
+                            <canvas id="absencesChart" style="height: 300px;"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="solde-card">
+                            <h5>Mon solde de congés</h5>
+                            <div class="solde-number" id="mon-solde-conge">25</div>
+                            <small>jours restants</small>
+                        </div>
+                        <div class="stat-card">
+                            <h6>Actions rapides</h6>
+                            <div class="d-grid gap-2 mt-3">
+                                <button class="btn btn-conge" onclick="openModal('addCongeModal')">
+                                    <i class="fas fa-umbrella-beach me-2"></i>Demander congé
+                                </button>
+                                <button class="btn btn-absence" onclick="openModal('addAbsenceModal')">
+                                    <i class="fas fa-calendar-times me-2"></i>Déclarer absence
+                                </button>
+                                <button class="btn btn-retard" onclick="openModal('addRetardModal')">
+                                    <i class="fas fa-clock me-2"></i>Signaler retard
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dernières activités -->
+                <div class="table-container">
+                    <h5 class="mb-4">Dernières activités</h5>
+                    <ul class="nav nav-tabs mb-3" id="activityTabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" onclick="loadLastActivities('all'); return false;">Toutes</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="loadLastActivities('conge'); return false;">Congés</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="loadLastActivities('absence'); return false;">Absences</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="loadLastActivities('retard'); return false;">Retards</a>
+                        </li>
+                    </ul>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Employé</th>
+                                    <th>Poste</th>
+                                    <th>Département</th>
+                                    <th>Période</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dernieres-activites"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 2: EMPLOYÉS
+            ========================================= -->
+            <div id="tab-employes" class="tab-content">
+                <div class="table-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5>Liste des employés</h5>
+                        <button class="btn btn-success" onclick="openModal('addEmployeModal')">
+                            <i class="fas fa-plus me-2"></i>Ajouter
+                        </button>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="searchEmployes" placeholder="Rechercher..." onkeyup="searchEmployes()">
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="filtreEmployeDept" onchange="filterEmployes()">
+                                    <option value="all">Tous départements</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="filtreEmployePoste" onchange="filterEmployes()">
+                                    <option value="all">Tous postes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="filtreEmployeStatut" onchange="filterEmployes()">
+                                    <option value="all">Tous statuts</option>
+                                    <option value="actif">Actif</option>
+                                    <option value="inactif">Inactif</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="employes-table">
+                            <thead>
+                                <tr>
+                                    <th>Matricule</th>
+                                    <th>Employé</th>
+                                    <th>Poste</th>
+                                    <th>Département</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Solde congés</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employes-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 3: DÉPARTEMENTS & POSTES
+            ========================================= -->
+            <div id="tab-departements" class="tab-content">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="table-container">
+                            <h5 class="mb-4">Départements</h5>
+                            <div class="dept-tree" id="departements-tree"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="table-container">
+                            <h5 class="mb-4">Statistiques par département</h5>
+                            <canvas id="deptChart" style="height: 300px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 4: POSTES
+            ========================================= -->
+            <div id="tab-postes" class="tab-content">
+                <div class="table-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5>Gestion des postes</h5>
+                        <button class="btn btn-success" onclick="openModal('addPosteModal')">
+                            <i class="fas fa-plus me-2"></i>Nouveau poste
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Poste</th>
+                                    <th>Département</th>
+                                    <th>Effectifs</th>
+                                    <th>Salaire moyen</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="postes-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 5: DEMANDES DE CONGÉ
+            ========================================= -->
+            <div id="tab-demandes-conge" class="tab-content">
+                <div class="table-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5>Mes demandes de congé</h5>
+                        <button class="btn btn-conge" onclick="openModal('addCongeModal')">
+                            <i class="fas fa-plus me-2"></i>Nouvelle demande
+                        </button>
+                    </div>
+                    
+                    <!-- Solde congés -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card text-center">
+                                <h6>Solde annuel</h6>
+                                <h3 id="solde-annuel">25</h3>
+                                <small>jours</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card text-center">
+                                <h6>Pris cette année</h6>
+                                <h3 id="conge-pris">0</h3>
+                                <small>jours</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card text-center">
+                                <h6>Restants</h6>
+                                <h3 id="conge-restant">25</h3>
+                                <small>jours</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card text-center">
+                                <h6>En attente</h6>
+                                <h3 id="conge-attente">0</h3>
+                                <small>demandes</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filtres -->
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <select class="form-select" id="filtreStatutConge" onchange="loadMesConges()">
+                                    <option value="all">Tous les statuts</option>
+                                    <option value="en_attente">En attente</option>
+                                    <option value="valide">Validés</option>
+                                    <option value="refuse">Refusés</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="searchConge" placeholder="Rechercher..." onkeyup="loadMesConges()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date demande</th>
+                                    <th>Période</th>
+                                    <th>Durée</th>
+                                    <th>Type</th>
+                                    <th>Statut</th>
+                                    <th>Validé par</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mes-conges-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 6: GESTION DES CONGÉS
+            ========================================= -->
+            <div id="tab-gestion-conge" class="tab-content">
+                <div class="table-container">
+                    <h5 class="mb-4">Gestion des demandes de congé</h5>
+                    
+                    <!-- Statistiques -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h6>Demandes en attente</h6>
+                                <h3 id="stats-conge-attente">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h6>Validés ce mois</h6>
+                                <h3 id="stats-conge-valide">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h6>Refusés</h6>
+                                <h3 id="stats-conge-refuse">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h6>Jours total</h6>
+                                <h3 id="stats-conge-jours">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filtres -->
+                    <div class="filter-section">
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <select class="form-select" id="filtreEmployeConge" onchange="loadTousConges()">
+                                    <option value="all">Tous les employés</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="filtreStatutCongeGestion" onchange="loadTousConges()">
+                                    <option value="all">Tous statuts</option>
+                                    <option value="en_attente">En attente</option>
+                                    <option value="valide">Validés</option>
+                                    <option value="refuse">Refusés</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="filtreTypeConge" onchange="loadTousConges()">
+                                    <option value="all">Tous types</option>
+                                    <option value="paye">Congé payé</option>
+                                    <option value="exceptionnel">Exceptionnel</option>
+                                    <option value="sans_solde">Sans solde</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="date" class="form-control" id="filtreDateConge" onchange="loadTousConges()">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" class="form-control" id="searchCongeGestion" placeholder="Rechercher..." onkeyup="loadTousConges()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Poste</th>
+                                    <th>Département</th>
+                                    <th>Période</th>
+                                    <th>Durée</th>
+                                    <th>Type</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tous-conges-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 7: DÉCLARATIONS D'ABSENCE
+            ========================================= -->
+            <div id="tab-declarations-absence" class="tab-content">
+                <div class="table-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5>Mes déclarations d'absence</h5>
+                        <div>
+                            <button class="btn btn-absence me-2" onclick="openModal('addAbsenceModal')">
+                                <i class="fas fa-plus me-2"></i>Absence
+                            </button>
+                            <button class="btn btn-retard" onclick="openModal('addRetardModal')">
+                                <i class="fas fa-plus me-2"></i>Retard
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Statistiques -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card text-center">
+                                <h6>Absences ce mois</h6>
+                                <h3 id="absence-mois">0</h3>
+                                <small>jours</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card text-center">
+                                <h6>Retards ce mois</h6>
+                                <h3 id="retard-mois">0</h3>
+                                <small>minutes</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card text-center">
+                                <h6>En attente</h6>
+                                <h3 id="absence-attente">0</h3>
+                                <small>demandes</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card text-center">
+                                <h6>Total déductions</h6>
+                                <h3 id="absence-deductions">0</h3>
+                                <small>MAD</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filtres -->
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <select class="form-select" id="filtreTypeDeclaration" onchange="loadMesAbsences()">
+                                    <option value="all">Tous types</option>
+                                    <option value="absence">Absences</option>
+                                    <option value="retard">Retards</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-select" id="filtreStatutDeclaration" onchange="loadMesAbsences()">
+                                    <option value="all">Tous statuts</option>
+                                    <option value="en_attente">En attente</option>
+                                    <option value="valide">Validés</option>
+                                    <option value="refuse">Refusés</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="month" class="form-control" id="filtreMoisDeclaration" onchange="loadMesAbsences()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Période</th>
+                                    <th>Durée</th>
+                                    <th>Justificatif</th>
+                                    <th>Statut</th>
+                                    <th>Impact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mes-declarations-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 8: GESTION DES ABSENCES
+            ========================================= -->
+            <div id="tab-gestion-absence" class="tab-content">
+                <div class="table-container">
+                    <h5 class="mb-4">Gestion des absences et retards</h5>
+                    
+                    <!-- Statistiques -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-2">
+                            <div class="stat-card">
+                                <h6>Aujourd'hui</h6>
+                                <h3 id="stats-absence-aujourdhui">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="stat-card">
+                                <h6>En attente</h6>
+                                <h3 id="stats-absence-attente">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="stat-card">
+                                <h6>Non justifiées</h6>
+                                <h3 id="stats-absence-nonjustifiee">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h6>Retards (min)</h6>
+                                <h3 id="stats-retards-total">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <h6>Déductions</h6>
+                                <h3 id="stats-absence-deductions">0 MAD</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filtres avancés -->
+                    <div class="filter-section">
+                        <div class="row g-2">
+                            <div class="col-md-2">
+                                <select class="form-select" id="filtreEmployeAbsence" onchange="loadToutesAbsences()">
+                                    <option value="all">Tous employés</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="filtreDeptAbsence" onchange="loadToutesAbsences()">
+                                    <option value="all">Tous départements</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="filtreTypeAbsenceGestion" onchange="loadToutesAbsences()">
+                                    <option value="all">Tous types</option>
+                                    <option value="absence">Absence</option>
+                                    <option value="retard">Retard</option>
+                                    <option value="maladie">Maladie</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="filtreStatutAbsenceGestion" onchange="loadToutesAbsences()">
+                                    <option value="all">Tous statuts</option>
+                                    <option value="en_attente">En attente</option>
+                                    <option value="valide">Validé</option>
+                                    <option value="refuse">Refusé</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="date" class="form-control" id="filtreDateAbsenceGestion" onchange="loadToutesAbsences()">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" class="form-control" id="searchAbsenceGestion" placeholder="Rechercher..." onkeyup="loadToutesAbsences()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Poste</th>
+                                    <th>Département</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Durée</th>
+                                    <th>Justificatif</th>
+                                    <th>Statut</th>
+                                    <th>Impact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="toutes-absences-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 9: CALENDRIER
+            ========================================= -->
+            <div id="tab-calendrier" class="tab-content">
+                <div class="table-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5>Calendrier des absences</h5>
+                        <div>
+                            <button class="btn btn-primary" onclick="changeMonth(-1)">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <span class="mx-3" id="current-month">Mars 2024</span>
+                            <button class="btn btn-primary" onclick="changeMonth(1)">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="calendar-grid" id="calendar-grid"></div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 10: GAPS
+            ========================================= -->
+            <div id="tab-gaps" class="tab-content">
+                <div class="table-container">
+                    <h5 class="mb-4">Gaps critiques (postes non couverts)</h5>
+                    <div id="gaps-list"></div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 11: NOTIFICATIONS
+            ========================================= -->
+            <div id="tab-notifications" class="tab-content">
+                <div class="table-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5>Centre de notifications</h5>
+                        <button class="btn btn-primary" onclick="markAllAsRead()">
+                            <i class="fas fa-check-double me-2"></i>Tout marquer lu
+                        </button>
+                    </div>
+                    
+                    <ul class="nav nav-tabs mb-4">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" onclick="filterNotifications('all'); return false;">Toutes</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="filterNotifications('conge'); return false;">Congés</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="filterNotifications('absence'); return false;">Absences</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="filterNotifications('retard'); return false;">Retards</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="filterNotifications('gap'); return false;">Gaps</a>
+                        </li>
+                    </ul>
+                    
+                    <div id="notifications-full-list"></div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 12: CONFIGURATION
+            ========================================= -->
+            <div id="tab-configuration" class="tab-content">
+                <div class="table-container">
+                    <h5 class="mb-4">Configuration des types d'absence</h5>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Catégorie</th>
+                                    <th>Déductible</th>
+                                    <th>Pourcentage</th>
+                                    <th>Justificatif</th>
+                                    <th>Plafond</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="types-absence-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="table-container mt-4">
+                    <h5 class="mb-4">Configuration des départements</h5>
+                    <div id="config-departements"></div>
+                </div>
+                
+                <div class="table-container mt-4">
+                    <h5 class="mb-4">Paramètres généraux</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Jours de congé annuel</label>
+                                <input type="number" class="form-control" id="congeAnnuel" value="25" onchange="saveSettings()">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Heure début travail</label>
+                                <input type="time" class="form-control" id="heureDebut" value="09:00" onchange="saveSettings()">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Heure fin travail</label>
+                                <input type="time" class="form-control" id="heureFin" value="18:00" onchange="saveSettings()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 13: RAPPORTS
+            ========================================= -->
+            <div id="tab-rapports" class="tab-content">
+                <div class="row g-4 mb-4" id="rapports-stats"></div>
+                
+                <!-- Tabs rapports -->
+                <div class="internal-tabs">
+                    <span class="internal-tab active" onclick="loadRapport('conge')">Rapport congés</span>
+                    <span class="internal-tab" onclick="loadRapport('absence')">Rapport absences</span>
+                    <span class="internal-tab" onclick="loadRapport('retard')">Rapport retards</span>
+                    <span class="internal-tab" onclick="loadRapport('departement')">Par département</span>
+                </div>
+                
+                <div class="table-container">
+                    <h5 class="mb-4" id="rapport-title">Rapport des congés</h5>
+                    <div class="table-responsive">
+                        <table class="table" id="rapport-table">
+                            <thead id="rapport-header">
+                                <tr>
+                                    <th>Mois</th>
+                                    <th>Total congés</th>
+                                    <th>Validés</th>
+                                    <th>En attente</th>
+                                    <th>Jours pris</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rapport-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 14: PROFIL
+            ========================================= -->
+            <div id="tab-profil" class="tab-content">
+                <div class="row g-4 mb-4" id="profil-stats"></div>
+                
+                <div class="table-container">
+                    <h5 class="mb-4">Mes informations</h5>
+                    <table class="table" id="profil-info"></table>
+                </div>
+                
+                <!-- Statistiques personnelles -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="table-container">
+                            <h5 class="mb-4">Mes congés</h5>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Période</th>
+                                            <th>Durée</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="profil-conges"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="table-container">
+                            <h5 class="mb-4">Mes absences</h5>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th>Durée</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="profil-absences"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                 TAB 15: MON SOLDE CONGÉS
+            ========================================= -->
+            <div id="tab-mon-solde-conge" class="tab-content">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="solde-card text-center">
+                            <h5>Solde annuel</h5>
+                            <div class="solde-number" id="mon-solde-annuel">25</div>
+                            <p>jours</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card text-center">
+                            <h5>Pris</h5>
+                            <div class="display-4" id="mon-solde-pris">0</div>
+                            <p>jours</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card text-center">
+                            <h5>Restant</h5>
+                            <div class="display-4" id="mon-solde-restant">25</div>
+                            <p>jours</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container mt-4">
+                    <h5>Historique de mes congés</h5>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Période</th>
+                                <th>Jours</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-conges-pris"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =============================================
+     MODALS
+============================================= -->
+
+<!-- Modal Ajout Employé -->
+<div class="modal fade" id="addEmployeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ajouter un employé</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAddEmploye" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Matricule</label>
+                        <input type="text" class="form-control" id="empMatricule" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Date d'embauche</label>
+                        <input type="date" class="form-control" id="empDateEmbauche">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Nom</label>
+                        <input type="text" class="form-control" id="empNom" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Prénom</label>
+                        <input type="text" class="form-control" id="empPrenom" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="empEmail" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Téléphone</label>
+                        <input type="text" class="form-control" id="empTelephone">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Département</label>
+                        <select class="form-select" id="empDepartement" required onchange="loadPostesByDept('empPoste', this.value)"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Poste</label>
+                        <select class="form-select" id="empPoste" required></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Salaire de base</label>
+                        <input type="number" class="form-control" id="empSalaire" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Solde congés</label>
+                        <input type="number" class="form-control" id="empSoldeConge" value="25">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Rôle</label>
+                        <select class="form-select" id="empRole">
+                            <option value="employe">Employé</option>
+                            <option value="responsable">Responsable</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-success" onclick="addEmploye()">Ajouter</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajout Poste -->
+<div class="modal fade" id="addPosteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ajouter un poste</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAddPoste">
+                    <div class="mb-3">
+                        <label class="form-label">Nom du poste</label>
+                        <input type="text" class="form-control" id="posteNom" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Département</label>
+                        <select class="form-select" id="posteDepartement" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="posteDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Salaire minimum</label>
+                        <input type="number" class="form-control" id="posteSalaireMin">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Salaire maximum</label>
+                        <input type="number" class="form-control" id="posteSalaireMax">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-success" onclick="addPoste()">Ajouter</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Demande de Congé -->
+<div class="modal fade" id="addCongeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-umbrella-beach me-2"></i>Demande de congé</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAddConge">
+                    <div class="mb-3">
+                        <label class="form-label">Employé</label>
+                        <select class="form-select" id="congeEmploye" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Type de congé</label>
+                        <select class="form-select" id="congeType" required onchange="toggleCongeFields()">
+                            <option value="paye">Congé payé</option>
+                            <option value="exceptionnel">Congé exceptionnel</option>
+                            <option value="sans_solde">Congé sans solde</option>
+                            <option value="mariage">Congé mariage</option>
+                            <option value="naissance">Congé naissance</option>
+                            <option value="deces">Congé décès</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date début</label>
+                        <input type="date" class="form-control" id="congeDateDebut" required onchange="calculerDureeConge()">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date fin</label>
+                        <input type="date" class="form-control" id="congeDateFin" required onchange="calculerDureeConge()">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Durée</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="congeDuree" readonly>
+                            <span class="input-group-text">jours</span>
+                        </div>
+                    </div>
+                    <div class="mb-3" id="solde-info" style="display: none;">
+                        <div class="alert alert-info" id="solde-message"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Commentaire</label>
+                        <textarea class="form-control" id="congeCommentaire" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" onclick="addConge()">Soumettre</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Déclaration d'Absence -->
+<div class="modal fade" id="addAbsenceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title"><i class="fas fa-calendar-times me-2"></i>Déclaration d'absence</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAddAbsence">
+                    <div class="mb-3">
+                        <label class="form-label">Employé</label>
+                        <select class="form-select" id="absEmploye" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Type d'absence</label>
+                        <select class="form-select" id="absType" required onchange="toggleAbsenceFields()">
+                            <option value="maladie">Maladie</option>
+                            <option value="injustifiee">Absence injustifiée</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date début</label>
+                        <input type="date" class="form-control" id="absDateDebut" required onchange="calculerDureeAbsence()">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date fin</label>
+                        <input type="date" class="form-control" id="absDateFin" required onchange="calculerDureeAbsence()">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Durée</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="absDuree" readonly>
+                            <span class="input-group-text">jours</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Justificatif</label>
+                        <select class="form-select" id="absJustificatif">
+                            <option value="non">Sans justificatif</option>
+                            <option value="oui">Avec justificatif</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Commentaire</label>
+                        <textarea class="form-control" id="absCommentaire" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-warning" onclick="addAbsence()">Déclarer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Retard -->
+<div class="modal fade" id="addRetardModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: #f39c12; color: white;">
+                <h5 class="modal-title"><i class="fas fa-clock me-2"></i>Signalement de retard</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAddRetard">
+                    <div class="mb-3">
+                        <label class="form-label">Employé</label>
+                        <select class="form-select" id="retardEmploye" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date du retard</label>
+                        <input type="date" class="form-control" id="retardDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Heure d'arrivée</label>
+                        <input type="time" class="form-control" id="retardHeure" required onchange="calculerRetard()">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Minutes de retard</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="retardMinutes" readonly>
+                            <span class="input-group-text">minutes</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Justificatif</label>
+                        <select class="form-select" id="retardJustificatif">
+                            <option value="non">Sans justificatif</option>
+                            <option value="oui">Avec justificatif</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Commentaire</label>
+                        <textarea class="form-control" id="retardCommentaire" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn" style="background: #f39c12; color: white;" onclick="addRetard()">Signaler</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Remplacement -->
+<div class="modal fade" id="remplacementModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Assigner un remplaçant</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formRemplacement">
+                    <input type="hidden" id="rempAbsenceId">
+                    <div class="mb-3">
+                        <label class="form-label">Remplaçant</label>
+                        <select class="form-select" id="rempEmploye" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date de remplacement</label>
+                        <input type="date" class="form-control" id="rempDate" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-success" onclick="assignerRemplacant()">Assigner</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- =============================================
+     JAVASCRIPT PRINCIPAL
+============================================= -->
+<script>
+// =============================================
+// DONNÉES INITIALES
+// =============================================
+
+let currentUser = {
+    id: 1,
+    matricule: 'ADMIN001',
+    nom: 'Admin',
+    prenom: 'Super',
+    email: 'admin@applikson.com',
+    telephone: '0600000000',
+    poste: 'Directeur Général',
+    departement_id: 1,
+    responsable_id: null,
+    role: 'admin',
+    statut: 'actif',
+    salaire_base: 25000,
+    solde_conge: 25,
+    date_embauche: '2024-01-01'
+};
+
+let departements = [];
+let postes = [];
+let employes = [];
+let conges = [];
+let absences = [];
+let retards = [];
+let remplacements = [];
+let notifications = [];
+let typesAbsence = [];
+
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+
+// =============================================
+// INITIALISATION
+// =============================================
+
+function initData() {
+    // Départements
+    if (!localStorage.getItem('departements')) {
+        departements = [
+            { id: 1, nom: 'Direction Générale', description: 'Direction', responsable_id: 1 },
+            { id: 2, nom: 'Ressources Humaines', description: 'Gestion du personnel', responsable_id: null },
+            { id: 3, nom: 'Finance', description: 'Comptabilité et finances', responsable_id: null },
+            { id: 4, nom: 'Commercial', description: 'Ventes et relation client', responsable_id: null },
+            { id: 5, nom: 'Technique', description: 'Développement et support', responsable_id: null },
+            { id: 6, nom: 'Marketing', description: 'Communication et marketing', responsable_id: null },
+            { id: 7, nom: 'Logistique', description: 'Gestion des stocks', responsable_id: null }
+        ];
+        localStorage.setItem('departements', JSON.stringify(departements));
+    } else {
+        departements = JSON.parse(localStorage.getItem('departements'));
+    }
+    
+    // Postes
+    if (!localStorage.getItem('postes')) {
+        postes = [
+            { id: 1, nom: 'Directeur Général', departement_id: 1, description: 'Direction générale', salaire_min: 20000, salaire_max: 35000 },
+            { id: 2, nom: 'Responsable RH', departement_id: 2, description: 'Gestion RH', salaire_min: 12000, salaire_max: 18000 },
+            { id: 3, nom: 'Comptable', departement_id: 3, description: 'Comptabilité', salaire_min: 8000, salaire_max: 12000 },
+            { id: 4, nom: 'Commercial', departement_id: 4, description: 'Ventes', salaire_min: 6000, salaire_max: 15000 },
+            { id: 5, nom: 'Développeur', departement_id: 5, description: 'Développement', salaire_min: 8000, salaire_max: 15000 },
+            { id: 6, nom: 'Community Manager', departement_id: 6, description: 'Réseaux sociaux', salaire_min: 6000, salaire_max: 10000 },
+            { id: 7, nom: 'Chef de projet', departement_id: 5, description: 'Gestion de projet', salaire_min: 12000, salaire_max: 20000 },
+            { id: 8, nom: 'Assistant RH', departement_id: 2, description: 'Support RH', salaire_min: 5000, salaire_max: 8000 },
+            { id: 9, nom: 'Analyste financier', departement_id: 3, description: 'Analyse financière', salaire_min: 10000, salaire_max: 16000 },
+            { id: 10, nom: 'Responsable Marketing', departement_id: 6, description: 'Stratégie marketing', salaire_min: 12000, salaire_max: 20000 }
+        ];
+        localStorage.setItem('postes', JSON.stringify(postes));
+    } else {
+        postes = JSON.parse(localStorage.getItem('postes'));
+    }
+    
+    // Types d'absence
+    if (!localStorage.getItem('typesAbsence')) {
+        typesAbsence = [
+            { id: 1, nom: 'Maladie avec certificat', categorie: 'absence', deductible: false, pourcentage: 0, justificatif: true, duree_max: 15 },
+            { id: 2, nom: 'Maladie sans certificat', categorie: 'absence', deductible: true, pourcentage: 20, justificatif: false, duree_max: null },
+            { id: 3, nom: 'Absence injustifiée', categorie: 'absence', deductible: true, pourcentage: 15, justificatif: false, duree_max: null },
+            { id: 4, nom: 'Retard', categorie: 'retard', deductible: true, pourcentage: 2, justificatif: false, duree_max: null },
+            { id: 5, nom: 'Congé payé', categorie: 'conge', deductible: false, pourcentage: 0, justificatif: false, duree_max: 30 },
+            { id: 6, nom: 'Congé exceptionnel', categorie: 'conge', deductible: false, pourcentage: 0, justificatif: true, duree_max: 5 },
+            { id: 7, nom: 'Congé sans solde', categorie: 'conge', deductible: true, pourcentage: 100, justificatif: true, duree_max: null },
+            { id: 8, nom: 'Mariage', categorie: 'conge', deductible: false, pourcentage: 0, justificatif: true, duree_max: 3 },
+            { id: 9, nom: 'Naissance', categorie: 'conge', deductible: false, pourcentage: 0, justificatif: true, duree_max: 2 },
+            { id: 10, nom: 'Décès famille', categorie: 'conge', deductible: false, pourcentage: 0, justificatif: true, duree_max: 2 }
+        ];
+        localStorage.setItem('typesAbsence', JSON.stringify(typesAbsence));
+    } else {
+        typesAbsence = JSON.parse(localStorage.getItem('typesAbsence'));
+    }
+    
+    // Employés
+    if (!localStorage.getItem('employes')) {
+        employes = [
+            { 
+                id: 1, 
+                matricule: 'ADMIN001',
+                nom: 'Admin', 
+                prenom: 'Super', 
+                email: 'admin@applikson.com', 
+                telephone: '0600000000',
+                poste_id: 1,
+                departement_id: 1,
+                responsable_id: null,
+                role: 'admin',
+                statut: 'actif',
+                salaire_base: 25000,
+                solde_conge: 25,
+                date_embauche: '2024-01-01'
+            },
+            { 
+                id: 2, 
+                matricule: 'EMP001',
+                nom: 'Alami', 
+                prenom: 'Ahmed', 
+                email: 'ahmed@company.com', 
+                telephone: '0612345678',
+                poste_id: 5,
+                departement_id: 5,
+                responsable_id: 1,
+                role: 'employe',
+                statut: 'actif',
+                salaire_base: 10000,
+                solde_conge: 25,
+                date_embauche: '2024-02-01'
+            },
+            { 
+                id: 3, 
+                matricule: 'EMP002',
+                nom: 'Zahra', 
+                prenom: 'Fatima', 
+                email: 'fatima@company.com', 
+                telephone: '0623456789',
+                poste_id: 3,
+                departement_id: 3,
+                responsable_id: 1,
+                role: 'responsable',
+                statut: 'actif',
+                salaire_base: 12000,
+                solde_conge: 25,
+                date_embauche: '2024-02-15'
+            },
+            { 
+                id: 4, 
+                matricule: 'EMP003',
+                nom: 'Benali', 
+                prenom: 'Karim', 
+                email: 'karim@company.com', 
+                telephone: '0634567890',
+                poste_id: 4,
+                departement_id: 4,
+                responsable_id: 1,
+                role: 'employe',
+                statut: 'actif',
+                salaire_base: 8000,
+                solde_conge: 25,
+                date_embauche: '2024-03-01'
+            },
+            { 
+                id: 5, 
+                matricule: 'EMP004',
+                nom: 'El Amrani', 
+                prenom: 'Saad', 
+                email: 'saad@company.com', 
+                telephone: '0645678901',
+                poste_id: 2,
+                departement_id: 2,
+                responsable_id: 1,
+                role: 'responsable',
+                statut: 'actif',
+                salaire_base: 15000,
+                solde_conge: 25,
+                date_embauche: '2024-01-15'
+            }
+        ];
+        localStorage.setItem('employes', JSON.stringify(employes));
+    } else {
+        employes = JSON.parse(localStorage.getItem('employes'));
+    }
+    
+    // Congés
+    if (!localStorage.getItem('conges')) {
+        conges = [
+            {
+                id: 1,
+                employe_id: 2,
+                type: 'paye',
+                date_demande: '2024-03-01',
+                date_debut: '2024-04-10',
+                date_fin: '2024-04-20',
+                duree: 10,
+                commentaire: 'Vacances printemps',
+                statut: 'valide',
+                date_validation: '2024-03-05',
+                valide_par: 1
+            },
+            {
+                id: 2,
+                employe_id: 3,
+                type: 'exceptionnel',
+                date_demande: '2024-03-10',
+                date_debut: '2024-03-25',
+                date_fin: '2024-03-27',
+                duree: 3,
+                commentaire: 'Raison familiale',
+                statut: 'en_attente',
+                date_validation: null,
+                valide_par: null
+            },
+            {
+                id: 3,
+                employe_id: 4,
+                type: 'paye',
+                date_demande: '2024-03-15',
+                date_debut: '2024-05-01',
+                date_fin: '2024-05-15',
+                duree: 15,
+                commentaire: 'Vacances d\'été',
+                statut: 'en_attente',
+                date_validation: null,
+                valide_par: null
+            }
+        ];
+        localStorage.setItem('conges', JSON.stringify(conges));
+    } else {
+        conges = JSON.parse(localStorage.getItem('conges'));
+    }
+    
+    // Absences
+    if (!localStorage.getItem('absences')) {
+        absences = [
+            {
+                id: 1,
+                employe_id: 2,
+                type: 'maladie',
+                date_debut: '2024-03-10',
+                date_fin: '2024-03-12',
+                duree: 3,
+                justificatif: 'oui',
+                commentaire: 'Grippe',
+                statut: 'valide',
+                date_validation: '2024-03-11',
+                valide_par: 1,
+                impact_financier: 0
+            },
+            {
+                id: 2,
+                employe_id: 3,
+                type: 'injustifiee',
+                date_debut: '2024-03-15',
+                date_fin: '2024-03-15',
+                duree: 1,
+                justificatif: 'non',
+                commentaire: 'Problème personnel',
+                statut: 'en_attente',
+                date_validation: null,
+                valide_par: null,
+                impact_financier: 545
+            }
+        ];
+        localStorage.setItem('absences', JSON.stringify(absences));
+    } else {
+        absences = JSON.parse(localStorage.getItem('absences'));
+    }
+    
+    // Retards
+    if (!localStorage.getItem('retards')) {
+        retards = [
+            {
+                id: 1,
+                employe_id: 4,
+                date: '2024-03-14',
+                heure_arrivee: '09:30',
+                minutes: 30,
+                justificatif: 'non',
+                commentaire: 'Embouteillage',
+                statut: 'valide',
+                date_validation: '2024-03-14',
+                valide_par: 1,
+                impact_financier: 7
+            },
+            {
+                id: 2,
+                employe_id: 2,
+                date: '2024-03-15',
+                heure_arrivee: '09:15',
+                minutes: 15,
+                justificatif: 'oui',
+                commentaire: 'Rendez-vous médical',
+                statut: 'en_attente',
+                date_validation: null,
+                valide_par: null,
+                impact_financier: 0
+            }
+        ];
+        localStorage.setItem('retards', JSON.stringify(retards));
+    } else {
+        retards = JSON.parse(localStorage.getItem('retards'));
+    }
+    
+    // Remplacements
+    if (!localStorage.getItem('remplacements')) {
+        remplacements = [];
+        localStorage.setItem('remplacements', JSON.stringify(remplacements));
+    } else {
+        remplacements = JSON.parse(localStorage.getItem('remplacements'));
+    }
+    
+    // Notifications
+    if (!localStorage.getItem('notifications')) {
+        notifications = [
+            {
+                id: 1,
+                employe_id: 1,
+                type: 'conge',
+                titre: 'Nouvelle demande de congé',
+                message: 'Fatima Zahra a demandé un congé exceptionnel de 3 jours',
+                lu: false,
+                priorite: 'normale',
+                date: new Date().toISOString()
+            },
+            {
+                id: 2,
+                employe_id: 1,
+                type: 'absence',
+                titre: 'Déclaration d\'absence',
+                message: 'Ahmed Alami a déclaré une absence pour maladie',
+                lu: false,
+                priorite: 'haute',
+                date: new Date().toISOString()
+            },
+            {
+                id: 3,
+                employe_id: 1,
+                type: 'retard',
+                titre: 'Retard signalé',
+                message: 'Karim Benali a 30 minutes de retard',
+                lu: true,
+                priorite: 'normale',
+                date: new Date(Date.now() - 86400000).toISOString()
+            }
+        ];
+        localStorage.setItem('notifications', JSON.stringify(notifications));
+    } else {
+        notifications = JSON.parse(localStorage.getItem('notifications'));
+    }
+}
+
+// =============================================
+// FONCTIONS DE NOTIFICATION
+// =============================================
+
+function addNotification(type, titre, message, priorite = 'normale') {
+    const notification = {
+        id: Date.now(),
+        employe_id: currentUser.id,
+        type: type,
+        titre: titre,
+        message: message,
+        priorite: priorite,
+        lu: false,
+        date: new Date().toISOString()
+    };
+    
+    notifications.unshift(notification);
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+    
+    updateNotificationBadges();
+    showAlert(message, type === 'conge' ? 'info' : (type === 'absence' ? 'warning' : (type === 'retard' ? 'warning' : 'success')));
+    
+    return notification;
+}
+
+function markAsRead(id) {
+    const notif = notifications.find(n => n.id === id);
+    if (notif) {
+        notif.lu = true;
+        localStorage.setItem('notifications', JSON.stringify(notifications));
+        updateNotificationBadges();
+        refreshCurrentTab();
+    }
+}
+
+function markAllAsRead() {
+    notifications.forEach(n => {
+        if (n.employe_id === currentUser.id) {
+            n.lu = true;
+        }
+    });
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+    updateNotificationBadges();
+    refreshCurrentTab();
+}
+
+function getUnreadCount() {
+    return notifications.filter(n => n.employe_id === currentUser.id && !n.lu).length;
+}
+
+function updateNotificationBadges() {
+    const unread = getUnreadCount();
+    document.getElementById('notif-count').textContent = unread;
+    document.getElementById('badge-notifications').textContent = unread;
+    
+    // Badges spécifiques
+    document.getElementById('badge-demandes-conge').textContent = conges.filter(c => c.employe_id === currentUser.id && c.statut === 'en_attente').length;
+    document.getElementById('badge-conge-attente').textContent = conges.filter(c => c.statut === 'en_attente').length;
+    document.getElementById('badge-declarations-absence').textContent = absences.filter(a => a.employe_id === currentUser.id && a.statut === 'en_attente').length;
+    document.getElementById('badge-absence-attente').textContent = absences.filter(a => a.statut === 'en_attente').length;
+    
+    updateNotificationsDropdown();
+}
+
+function updateNotificationsDropdown() {
+    const list = document.getElementById('notifications-list');
+    const userNotifs = notifications
+        .filter(n => n.employe_id === currentUser.id)
+        .slice(0, 5);
+    
+    if (userNotifs.length === 0) {
+        list.innerHTML = '<li class="text-center p-3">Aucune notification</li>';
+        return;
+    }
+    
+    list.innerHTML = userNotifs.map(n => `
+        <li class="notification-item ${!n.lu ? 'unread' : ''}" onclick="markAsRead(${n.id})">
+            <div class="d-flex align-items-start gap-3">
+                <div class="notification-icon" style="background: ${getNotificationColor(n.type)}">
+                    ${getNotificationIcon(n.type)}
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between">
+                        <strong>${n.titre}</strong>
+                        <small class="text-muted">${timeAgo(n.date)}</small>
+                    </div>
+                    <small>${n.message}</small>
+                </div>
+            </div>
+        </li>
+    `).join('');
+}
+
+function getNotificationColor(type) {
+    const colors = {
+        conge: '#cce5ff',
+        absence: '#f8d7da',
+        retard: '#fff3cd',
+        success: '#d4edda',
+        warning: '#fff3cd',
+        danger: '#f8d7da',
+        gap: '#f8d7da'
+    };
+    return colors[type] || '#e2e3e5';
+}
+
+function getNotificationIcon(type) {
+    const icons = {
+        conge: '🏖️',
+        absence: '⚠️',
+        retard: '⏰',
+        success: '✅',
+        warning: '⚠️',
+        danger: '❌',
+        gap: '🚨'
+    };
+    return icons[type] || '📌';
+}
+
+function timeAgo(date) {
+    const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+    
+    let interval = seconds / 31536000;
+    if (interval > 1) return Math.floor(interval) + ' ans';
+    
+    interval = seconds / 2592000;
+    if (interval > 1) return Math.floor(interval) + ' mois';
+    
+    interval = seconds / 86400;
+    if (interval > 1) return Math.floor(interval) + ' jours';
+    
+    interval = seconds / 3600;
+    if (interval > 1) return Math.floor(interval) + ' h';
+    
+    interval = seconds / 60;
+    if (interval > 1) return Math.floor(interval) + ' min';
+    
+    return Math.floor(seconds) + ' sec';
+}
+
+// =============================================
+// FONCTIONS PRINCIPALES
+// =============================================
+
+function showAlert(message, type = 'success') {
+    const alertContainer = document.getElementById('alert-container');
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type} alert-dismissible fade show`;
+    alert.role = 'alert';
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    alertContainer.appendChild(alert);
+    
+    setTimeout(() => alert.remove(), 5000);
+}
+
+function showTab(tabName) {
+    // Cacher tous les tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Montrer le tab sélectionné
+    const tab = document.getElementById('tab-' + tabName);
+    if (tab) {
+        tab.classList.add('active');
+    }
+    
+    // Mettre à jour le titre
+    const titles = {
+        'dashboard': 'Tableau de bord',
+        'employes': 'Gestion des employés',
+        'departements': 'Départements & Postes',
+        'postes': 'Gestion des postes',
+        'demandes-conge': 'Mes demandes de congé',
+        'gestion-conge': 'Gestion des congés',
+        'declarations-absence': 'Mes déclarations d\'absence',
+        'gestion-absence': 'Gestion des absences',
+        'calendrier': 'Calendrier',
+        'gaps': 'Gaps critiques',
+        'notifications': 'Centre de notifications',
+        'configuration': 'Configuration',
+        'rapports': 'Rapports',
+        'profil': 'Mon profil',
+        'mon-solde-conge': 'Mon solde de congés'
+    };
+    document.getElementById('page-title').textContent = titles[tabName] || tabName;
+    
+    // Mettre à jour la classe active dans la sidebar
+    document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    const activeLink = document.getElementById('link-' + tabName);
+    if (activeLink) {
+        activeLink.classList.add('active');
+    }
+    
+    // Charger les données du tab
+    refreshCurrentTab();
+}
+
+function refreshCurrentTab() {
+    const activeTab = document.querySelector('.tab-content.active')?.id.replace('tab-', '');
+    if (!activeTab) return;
+    
+    switch(activeTab) {
+        case 'dashboard': loadDashboard(); break;
+        case 'employes': loadEmployes(); break;
+        case 'departements': loadDepartementsTree(); loadDeptChart(); break;
+        case 'postes': loadPostes(); break;
+        case 'demandes-conge': loadMesConges(); break;
+        case 'gestion-conge': loadTousConges(); break;
+        case 'declarations-absence': loadMesAbsences(); break;
+        case 'gestion-absence': loadToutesAbsences(); break;
+        case 'calendrier': loadCalendar(); break;
+        case 'gaps': loadGaps(); break;
+        case 'notifications': loadNotifications(); break;
+        case 'configuration': loadConfiguration(); break;
+        case 'rapports': loadRapport('conge'); break;
+        case 'profil': loadProfil(); break;
+        case 'mon-solde-conge': loadMonSoldeConge(); break;
+    }
+}
+
+// =============================================
+// TABLEAU DE BORD
+// =============================================
+
+function loadDashboard() {
+    const totalEmployes = employes.length;
+    const congesEnAttente = conges.filter(c => c.statut === 'en_attente').length;
+    const absencesEnAttente = absences.filter(a => a.statut === 'en_attente').length;
+    const retardsEnAttente = retards.filter(r => r.statut === 'en_attente').length;
+    
+    const absencesAujourdhui = absences.filter(a => {
+        const today = new Date().toISOString().split('T')[0];
+        return a.date_debut <= today && a.date_fin >= today && a.statut === 'valide';
+    }).length + retards.filter(r => r.date === new Date().toISOString().split('T')[0] && r.statut === 'valide').length;
+    
+    const gaps = absences.filter(a => {
+        const today = new Date().toISOString().split('T')[0];
+        return a.date_debut <= today && a.date_fin >= today && 
+               a.statut === 'valide' && 
+               !remplacements.some(r => r.absence_id === a.id);
+    }).length;
+    
+    document.getElementById('dashboard-stats').innerHTML = `
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #e3f2fd; color: #1976d2;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h6 class="text-muted">Employés</h6>
+                <h3>${totalEmployes}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #cce5ff; color: #004085;">
+                    <i class="fas fa-umbrella-beach"></i>
+                </div>
+                <h6 class="text-muted">Congés en attente</h6>
+                <h3>${congesEnAttente}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #f8d7da; color: #721c24;">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h6 class="text-muted">Absences</h6>
+                <h3>${absencesEnAttente}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #fff3cd; color: #856404;">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h6 class="text-muted">Retards</h6>
+                <h3>${retardsEnAttente}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #d1ecf1; color: #0c5460;">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <h6 class="text-muted">Aujourd'hui</h6>
+                <h3>${absencesAujourdhui}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #f8d7da; color: #721c24;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h6 class="text-muted">Gaps</h6>
+                <h3>${gaps}</h3>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('mon-solde-conge').textContent = currentUser.solde_conge || 25;
+    document.getElementById('user-name').textContent = currentUser.nom + ' ' + currentUser.prenom;
+    
+    // Graphique
+    initChart();
+    
+    // Dernières activités
+    loadLastActivities('all');
+}
+
+function initChart() {
+    const ctx = document.getElementById('absencesChart').getContext('2d');
+    
+    const mois = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'];
+    const congesData = mois.map((m, i) => {
+        return conges.filter(c => {
+            const date = new Date(c.date_demande);
+            return date.getMonth() === i && c.statut === 'valide';
+        }).length;
+    });
+    
+    const absencesData = mois.map((m, i) => {
+        return absences.filter(a => {
+            const date = new Date(a.date_debut);
+            return date.getMonth() === i && a.statut === 'valide';
+        }).length + retards.filter(r => {
+            const date = new Date(r.date);
+            return date.getMonth() === i && r.statut === 'valide';
+        }).length;
+    });
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: mois,
+            datasets: [
+                {
+                    label: 'Congés',
+                    data: congesData,
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    tension: 0.4
+                },
+                {
+                    label: 'Absences',
+                    data: absencesData,
+                    borderColor: '#e74c3c',
+                    backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+function loadLastActivities(type) {
+    // Mettre à jour les tabs
+    document.querySelectorAll('#activityTabs .nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    let activites = [];
+    
+    if (type === 'all' || type === 'conge') {
+        const congesList = conges.slice(0, 3).map(c => {
+            const emp = employes.find(e => e.id === c.employe_id);
+            const poste = postes.find(p => p.id === emp?.poste_id);
+            const dept = departements.find(d => d.id === emp?.departement_id);
+            return {
+                type: 'conge',
+                icone: '🏖️',
+                badge: 'badge-conge',
+                employe: emp ? `${emp.nom} ${emp.prenom}` : 'Inconnu',
+                poste: poste ? poste.nom : '',
+                dept: dept ? dept.nom : '',
+                detail: `Du ${c.date_debut} au ${c.date_fin}`,
+                statut: c.statut
+            };
+        });
+        activites = activites.concat(congesList);
+    }
+    
+    if (type === 'all' || type === 'absence') {
+        const absencesList = absences.slice(0, 3).map(a => {
+            const emp = employes.find(e => e.id === a.employe_id);
+            const poste = postes.find(p => p.id === emp?.poste_id);
+            const dept = departements.find(d => d.id === emp?.departement_id);
+            return {
+                type: 'absence',
+                icone: '⚠️',
+                badge: 'badge-absence',
+                employe: emp ? `${emp.nom} ${emp.prenom}` : 'Inconnu',
+                poste: poste ? poste.nom : '',
+                dept: dept ? dept.nom : '',
+                detail: `Du ${a.date_debut} au ${a.date_fin}`,
+                statut: a.statut
+            };
+        });
+        activites = activites.concat(absencesList);
+    }
+    
+    if (type === 'all' || type === 'retard') {
+        const retardsList = retards.slice(0, 3).map(r => {
+            const emp = employes.find(e => e.id === r.employe_id);
+            const poste = postes.find(p => p.id === emp?.poste_id);
+            const dept = departements.find(d => d.id === emp?.departement_id);
+            return {
+                type: 'retard',
+                icone: '⏰',
+                badge: 'badge-retard',
+                employe: emp ? `${emp.nom} ${emp.prenom}` : 'Inconnu',
+                poste: poste ? poste.nom : '',
+                dept: dept ? dept.nom : '',
+                detail: `${r.minutes} minutes le ${r.date}`,
+                statut: r.statut
+            };
+        });
+        activites = activites.concat(retardsList);
+    }
+    
+    // Trier par date (approximative)
+    activites.sort((a, b) => 0.5 - Math.random());
+    activites = activites.slice(0, 5);
+    
+    const list = document.getElementById('dernieres-activites');
+    
+    if (activites.length === 0) {
+        list.innerHTML = '<tr><td colspan="6" class="text-center">Aucune activité</td></tr>';
+        return;
+    }
+    
+    list.innerHTML = activites.map(a => `
+        <tr>
+            <td><span class="badge ${a.badge}">${a.icone} ${a.type}</span></td>
+            <td>${a.employe}</td>
+            <td>${a.poste}</td>
+            <td>${a.dept}</td>
+            <td>${a.detail}</td>
+            <td><span class="badge-statut ${getBadgeClass(a.statut)}">${a.statut}</span></td>
+        </tr>
+    `).join('');
+}
+
+// =============================================
+// EMPLOYÉS
+// =============================================
+
+function loadEmployes() {
+    const list = document.getElementById('employes-list');
+    
+    // Remplir les filtres
+    const filtreDept = document.getElementById('filtreEmployeDept');
+    if (filtreDept) {
+        filtreDept.innerHTML = '<option value="all">Tous départements</option>' + 
+            departements.map(d => `<option value="${d.id}">${d.nom}</option>`).join('');
+    }
+    
+    const filtrePoste = document.getElementById('filtreEmployePoste');
+    if (filtrePoste) {
+        filtrePoste.innerHTML = '<option value="all">Tous postes</option>' + 
+            postes.map(p => `<option value="${p.id}">${p.nom}</option>`).join('');
+    }
+    
+    // Afficher les employés
+    list.innerHTML = employes.map(e => {
+        const poste = postes.find(p => p.id === e.poste_id);
+        const dept = departements.find(d => d.id === e.departement_id);
+        return `
+            <tr>
+                <td>${e.matricule}</td>
+                <td><strong>${e.nom} ${e.prenom}</strong></td>
+                <td>${poste ? poste.nom : 'Non défini'}</td>
+                <td>${dept ? dept.nom : 'Non défini'}</td>
+                <td>${e.email}</td>
+                <td>${e.telephone || '-'}</td>
+                <td>${e.solde_conge || 25} jours</td>
+                <td>
+                    <span class="badge ${e.statut === 'actif' ? 'bg-success' : 'bg-danger'}">
+                        ${e.statut}
+                    </span>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-primary" onclick="editEmploye(${e.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteEmploye(${e.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+    
+    // Remplir les selects des modals
+    const selectCongeEmploye = document.getElementById('congeEmploye');
+    if (selectCongeEmploye) {
+        selectCongeEmploye.innerHTML = '<option value="">Sélectionner</option>' + 
+            employes.map(e => `<option value="${e.id}">${e.nom} ${e.prenom} - ${e.matricule}</option>`).join('');
+    }
+    
+    const selectAbsEmploye = document.getElementById('absEmploye');
+    if (selectAbsEmploye) {
+        selectAbsEmploye.innerHTML = '<option value="">Sélectionner</option>' + 
+            employes.map(e => `<option value="${e.id}">${e.nom} ${e.prenom} - ${e.matricule}</option>`).join('');
+    }
+    
+    const selectRetardEmploye = document.getElementById('retardEmploye');
+    if (selectRetardEmploye) {
+        selectRetardEmploye.innerHTML = '<option value="">Sélectionner</option>' + 
+            employes.map(e => `<option value="${e.id}">${e.nom} ${e.prenom} - ${e.matricule}</option>`).join('');
+    }
+    
+    const selectDept = document.getElementById('empDepartement');
+    if (selectDept) {
+        selectDept.innerHTML = '<option value="">Sélectionner</option>' + 
+            departements.map(d => `<option value="${d.id}">${d.nom}</option>`).join('');
+    }
+}
+
+function filterEmployes() {
+    const deptId = document.getElementById('filtreEmployeDept').value;
+    const posteId = document.getElementById('filtreEmployePoste').value;
+    const statut = document.getElementById('filtreEmployeStatut').value;
+    const search = document.getElementById('searchEmployes').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('#employes-table tbody tr');
+    
+    rows.forEach(row => {
+        let show = true;
+        
+        if (deptId !== 'all') {
+            const deptCell = row.cells[3]?.textContent;
+            const dept = departements.find(d => d.id == deptId);
+            if (!deptCell.includes(dept?.nom)) show = false;
+        }
+        
+        if (posteId !== 'all') {
+            const posteCell = row.cells[2]?.textContent;
+            const poste = postes.find(p => p.id == posteId);
+            if (!posteCell.includes(poste?.nom)) show = false;
+        }
+        
+        if (statut !== 'all') {
+            const statutCell = row.cells[7]?.textContent;
+            if (!statutCell.includes(statut)) show = false;
+        }
+        
+        if (search) {
+            const text = row.textContent.toLowerCase();
+            if (!text.includes(search)) show = false;
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+}
+
+function searchEmployes() {
+    filterEmployes();
+}
+
+function addEmploye() {
+    const deptId = parseInt(document.getElementById('empDepartement').value);
+    const posteId = parseInt(document.getElementById('empPoste').value);
+    
+    const newEmploye = {
+        id: Date.now(),
+        matricule: document.getElementById('empMatricule').value || 'EMP' + Date.now(),
+        nom: document.getElementById('empNom').value,
+        prenom: document.getElementById('empPrenom').value,
+        email: document.getElementById('empEmail').value,
+        telephone: document.getElementById('empTelephone').value,
+        poste_id: posteId,
+        departement_id: deptId,
+        responsable_id: currentUser.id,
+        role: document.getElementById('empRole').value,
+        salaire_base: parseFloat(document.getElementById('empSalaire').value),
+        solde_conge: parseInt(document.getElementById('empSoldeConge').value) || 25,
+        statut: 'actif',
+        date_embauche: document.getElementById('empDateEmbauche').value || new Date().toISOString().split('T')[0]
+    };
+    
+    employes.push(newEmploye);
+    localStorage.setItem('employes', JSON.stringify(employes));
+    
+    addNotification('success', 'Nouvel employé', `${newEmploye.nom} ${newEmploye.prenom} a été ajouté`);
+    
+    bootstrap.Modal.getInstance(document.getElementById('addEmployeModal')).hide();
+    loadEmployes();
+    showAlert('Employé ajouté avec succès');
+}
+
+function deleteEmploye(id) {
+    if (confirm('Supprimer cet employé ?')) {
+        employes = employes.filter(e => e.id !== id);
+        localStorage.setItem('employes', JSON.stringify(employes));
+        loadEmployes();
+        showAlert('Employé supprimé', 'warning');
+    }
+}
+
+function editEmploye(id) {
+    alert('Fonction d\'édition à implémenter');
+}
+
+// =============================================
+// POSTES
+// =============================================
+
+function loadPostes() {
+    const list = document.getElementById('postes-list');
+    
+    const selectPosteDept = document.getElementById('posteDepartement');
+    if (selectPosteDept) {
+        selectPosteDept.innerHTML = '<option value="">Sélectionner</option>' + 
+            departements.map(d => `<option value="${d.id}">${d.nom}</option>`).join('');
+    }
+    
+    list.innerHTML = postes.map(p => {
+        const dept = departements.find(d => d.id === p.departement_id);
+        const effectif = employes.filter(e => e.poste_id === p.id).length;
+        const salaireMoyen = employes.filter(e => e.poste_id === p.id).reduce((sum, e) => sum + e.salaire_base, 0) / (effectif || 1);
+        
+        return `
+            <tr>
+                <td><strong>${p.nom}</strong></td>
+                <td>${dept ? dept.nom : 'Non défini'}</td>
+                <td>${effectif} employés</td>
+                <td>${Math.round(salaireMoyen)} MAD</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" onclick="editPoste(${p.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deletePoste(${p.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function addPoste() {
+    const newPoste = {
+        id: Date.now(),
+        nom: document.getElementById('posteNom').value,
+        departement_id: parseInt(document.getElementById('posteDepartement').value),
+        description: document.getElementById('posteDescription').value,
+        salaire_min: parseFloat(document.getElementById('posteSalaireMin').value),
+        salaire_max: parseFloat(document.getElementById('posteSalaireMax').value)
+    };
+    
+    postes.push(newPoste);
+    localStorage.setItem('postes', JSON.stringify(postes));
+    
+    bootstrap.Modal.getInstance(document.getElementById('addPosteModal')).hide();
+    loadPostes();
+    showAlert('Poste ajouté avec succès');
+}
+
+function deletePoste(id) {
+    if (confirm('Supprimer ce poste ?')) {
+        postes = postes.filter(p => p.id !== id);
+        localStorage.setItem('postes', JSON.stringify(postes));
+        loadPostes();
+        showAlert('Poste supprimé', 'warning');
+    }
+}
+
+function editPoste(id) {
+    alert('Fonction d\'édition à implémenter');
+}
+
+function loadPostesByDept(selectId, deptId) {
+    const select = document.getElementById(selectId);
+    if (select) {
+        const postesDept = postes.filter(p => p.departement_id == deptId);
+        select.innerHTML = '<option value="">Sélectionner</option>' + 
+            postesDept.map(p => `<option value="${p.id}">${p.nom}</option>`).join('');
+    }
+}
+
+// =============================================
+// DÉPARTEMENTS
+// =============================================
+
+function loadDepartementsTree() {
+    const tree = document.getElementById('departements-tree');
+    
+    tree.innerHTML = departements.map(dept => {
+        const postesDept = postes.filter(p => p.departement_id === dept.id);
+        const employesDept = employes.filter(e => e.departement_id === dept.id);
+        const responsable = employes.find(e => e.id === dept.responsable_id);
+        
+        return `
+            <div class="dept-node">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong><i class="fas fa-building me-2"></i>${dept.nom}</strong>
+                        <br>
+                        <small class="text-muted">${employesDept.length} employés</small>
+                    </div>
+                    <span class="badge bg-info">${responsable ? responsable.nom + ' ' + responsable.prenom : 'Pas de responsable'}</span>
+                </div>
+                
+                <div class="poste-list">
+                    ${postesDept.map(p => {
+                        const empPoste = employesDept.filter(e => e.poste_id === p.id);
+                        return `
+                            <div class="poste-item">
+                                <div>
+                                    <strong>${p.nom}</strong>
+                                    <br>
+                                    <small>${empPoste.length} employés</small>
+                                </div>
+                                <div>
+                                    ${empPoste.map(e => `
+                                        <span class="badge bg-secondary me-1">${e.nom} ${e.prenom}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function loadDeptChart() {
+    const ctx = document.getElementById('deptChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: departements.map(d => d.nom),
+            datasets: [{
+                data: departements.map(d => employes.filter(e => e.departement_id === d.id).length),
+                backgroundColor: [
+                    '#3498db', '#e74c3c', '#2ecc71', '#f39c12', 
+                    '#9b59b6', '#1abc9c', '#e67e22', '#34495e'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+// =============================================
+// CONGÉS
+// =============================================
+
+function loadMesConges() {
+    const list = document.getElementById('mes-conges-list');
+    const filtreStatut = document.getElementById('filtreStatutConge')?.value || 'all';
+    const search = document.getElementById('searchConge')?.value.toLowerCase() || '';
+    
+    const mesConges = conges.filter(c => 
+        c.employe_id === currentUser.id && 
+        (filtreStatut === 'all' || c.statut === filtreStatut)
+    );
+    
+    // Stats
+    const totalPris = mesConges.filter(c => c.statut === 'valide').reduce((sum, c) => sum + c.duree, 0);
+    const soldeInitial = currentUser.solde_conge || 25;
+    const enAttente = mesConges.filter(c => c.statut === 'en_attente').length;
+    
+    document.getElementById('solde-annuel').textContent = soldeInitial;
+    document.getElementById('conge-pris').textContent = totalPris;
+    document.getElementById('conge-restant').textContent = soldeInitial - totalPris;
+    document.getElementById('conge-attente').textContent = enAttente;
+    
+    if (mesConges.length === 0) {
+        list.innerHTML = '<tr><td colspan="7" class="text-center">Aucune demande de congé</td></tr>';
+        return;
+    }
+    
+    list.innerHTML = mesConges.map(c => {
+        const validateur = employes.find(e => e.id === c.valide_par);
+        const typeLabels = {
+            'paye': 'Congé payé',
+            'exceptionnel': 'Congé exceptionnel',
+            'sans_solde': 'Congé sans solde',
+            'mariage': 'Congé mariage',
+            'naissance': 'Congé naissance',
+            'deces': 'Congé décès'
+        };
+        
+        if (search && !typeLabels[c.type].toLowerCase().includes(search)) return '';
+        
+        return `
+            <tr>
+                <td>${c.date_demande}</td>
+                <td>Du ${c.date_debut} au ${c.date_fin}</td>
+                <td>${c.duree} jours</td>
+                <td>${typeLabels[c.type] || c.type}</td>
+                <td><span class="badge-statut ${getBadgeClass(c.statut)}">${c.statut}</span></td>
+                <td>${validateur ? validateur.nom + ' ' + validateur.prenom : '-'}</td>
+                <td>
+                    <button class="btn btn-sm btn-info" onclick="voirConge(${c.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    ${c.statut === 'en_attente' ? `
+                        <button class="btn btn-sm btn-danger" onclick="annulerConge(${c.id})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    ` : ''}
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function loadTousConges() {
+    const list = document.getElementById('tous-conges-list');
+    const filtreEmploye = document.getElementById('filtreEmployeConge')?.value || 'all';
+    const filtreStatut = document.getElementById('filtreStatutCongeGestion')?.value || 'all';
+    const filtreType = document.getElementById('filtreTypeConge')?.value || 'all';
+    const search = document.getElementById('searchCongeGestion')?.value.toLowerCase() || '';
+    
+    let congesFiltres = conges;
+    
+    if (filtreEmploye !== 'all') {
+        congesFiltres = congesFiltres.filter(c => c.employe_id == filtreEmploye);
+    }
+    if (filtreStatut !== 'all') {
+        congesFiltres = congesFiltres.filter(c => c.statut === filtreStatut);
+    }
+    if (filtreType !== 'all') {
+        congesFiltres = congesFiltres.filter(c => c.type === filtreType);
+    }
+    
+    // Stats
+    document.getElementById('stats-conge-attente').textContent = conges.filter(c => c.statut === 'en_attente').length;
+    document.getElementById('stats-conge-valide').textContent = conges.filter(c => c.statut === 'valide' && c.date_demande.includes(new Date().toISOString().slice(0,7))).length;
+    document.getElementById('stats-conge-refuse').textContent = conges.filter(c => c.statut === 'refuse').length;
+    document.getElementById('stats-conge-jours').textContent = conges.filter(c => c.statut === 'valide').reduce((sum, c) => sum + c.duree, 0);
+    
+    // Remplir le filtre employé
+    const selectEmploye = document.getElementById('filtreEmployeConge');
+    if (selectEmploye) {
+        selectEmploye.innerHTML = '<option value="all">Tous les employés</option>' + 
+            employes.map(e => `<option value="${e.id}">${e.nom} ${e.prenom}</option>`).join('');
+    }
+    
+    if (congesFiltres.length === 0) {
+        list.innerHTML = '<tr><td colspan="8" class="text-center">Aucune demande de congé</td></tr>';
+        return;
+    }
+    
+    list.innerHTML = congesFiltres.map(c => {
+        const emp = employes.find(e => e.id === c.employe_id);
+        const poste = postes.find(p => p.id === emp?.poste_id);
+        const dept = departements.find(d => d.id === emp?.departement_id);
+        
+        if (search && !emp?.nom.toLowerCase().includes(search) && !emp?.prenom.toLowerCase().includes(search)) return '';
+        
+        const typeLabels = {
+            'paye': 'Congé payé',
+            'exceptionnel': 'Congé exceptionnel',
+            'sans_solde': 'Congé sans solde',
+            'mariage': 'Congé mariage',
+            'naissance': 'Congé naissance',
+            'deces': 'Congé décès'
+        };
+        
+        return `
+            <tr>
+                <td><strong>${emp ? emp.nom + ' ' + emp.prenom : 'Inconnu'}</strong></td>
+                <td>${poste ? poste.nom : ''}</td>
+                <td>${dept ? dept.nom : ''}</td>
+                <td>Du ${c.date_debut} au ${c.date_fin}</td>
+                <td>${c.duree} jours</td>
+                <td>${typeLabels[c.type] || c.type}</td>
+                <td><span class="badge-statut ${getBadgeClass(c.statut)}">${c.statut}</span></td>
+                <td>
+                    ${c.statut === 'en_attente' ? `
+                        <button class="btn btn-sm btn-success" onclick="validerConge(${c.id})">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="refuserConge(${c.id})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    ` : ''}
+                    <button class="btn btn-sm btn-primary" onclick="voirConge(${c.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function calculerDureeConge() {
+    const debut = document.getElementById('congeDateDebut').value;
+    const fin = document.getElementById('congeDateFin').value;
+    
+    if (debut && fin) {
+        const d1 = new Date(debut);
+        const d2 = new Date(fin);
+        const diffTime = Math.abs(d2 - d1);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+        document.getElementById('congeDuree').value = diffDays;
+        
+        // Vérifier le solde pour les congés payés
+        const type = document.getElementById('congeType').value;
+        const employeId = document.getElementById('congeEmploye').value;
+        
+        if (type === 'paye' && employeId) {
+            const emp = employes.find(e => e.id == employeId);
+            const totalPris = conges.filter(c => c.employe_id == employeId && c.statut === 'valide' && c.type === 'paye')
+                                   .reduce((sum, c) => sum + c.duree, 0);
+            const reste = (emp?.solde_conge || 25) - totalPris;
+            
+            const soldeInfo = document.getElementById('solde-info');
+            const soldeMessage = document.getElementById('solde-message');
+            
+            if (diffDays > reste) {
+                soldeMessage.innerHTML = `⚠️ Solde insuffisant ! Reste: ${reste} jours, Demandé: ${diffDays} jours`;
+                soldeInfo.style.display = 'block';
+                soldeInfo.className = 'alert alert-danger';
+            } else {
+                soldeMessage.innerHTML = `✓ Solde disponible: ${reste} jours`;
+                soldeInfo.style.display = 'block';
+                soldeInfo.className = 'alert alert-info';
+            }
+        }
+    }
+}
+
+function toggleCongeFields() {
+    const type = document.getElementById('congeType').value;
+    const soldeInfo = document.getElementById('solde-info');
+    
+    if (type === 'paye') {
+        calculerDureeConge();
+    } else {
+        soldeInfo.style.display = 'none';
+    }
+}
+
+function addConge() {
+    const duree = parseInt(document.getElementById('congeDuree').value) || 0;
+    const employeId = parseInt(document.getElementById('congeEmploye').value);
+    const type = document.getElementById('congeType').value;
+    
+    const newConge = {
+        id: Date.now(),
+        employe_id: employeId,
+        type: type,
+        date_demande: new Date().toISOString().split('T')[0],
+        date_debut: document.getElementById('congeDateDebut').value,
+        date_fin: document.getElementById('congeDateFin').value,
+        duree: duree,
+        commentaire: document.getElementById('congeCommentaire').value,
+        statut: 'en_attente',
+        date_validation: null,
+        valide_par: null
+    };
+    
+    conges.unshift(newConge);
+    localStorage.setItem('conges', JSON.stringify(conges));
+    
+    const emp = employes.find(e => e.id === employeId);
+    addNotification('conge', 'Nouvelle demande de congé', 
+        `${emp.nom} ${emp.prenom} a demandé un congé de ${duree} jours`);
+    
+    bootstrap.Modal.getInstance(document.getElementById('addCongeModal')).hide();
+    refreshCurrentTab();
+    showAlert('Demande de congé soumise avec succès');
+}
+
+function validerConge(id) {
+    const conge = conges.find(c => c.id === id);
+    if (conge) {
+        conge.statut = 'valide';
+        conge.date_validation = new Date().toISOString().split('T')[0];
+        conge.valide_par = currentUser.id;
+        
+        localStorage.setItem('conges', JSON.stringify(conges));
+        
+        const emp = employes.find(e => e.id === conge.employe_id);
+        addNotification('conge', 'Congé validé', `Le congé de ${emp.nom} ${emp.prenom} a été validé`);
+        
+        refreshCurrentTab();
+        showAlert('Congé validé');
+    }
+}
+
+function refuserConge(id) {
+    const conge = conges.find(c => c.id === id);
+    if (conge) {
+        conge.statut = 'refuse';
+        conge.date_validation = new Date().toISOString().split('T')[0];
+        conge.valide_par = currentUser.id;
+        
+        localStorage.setItem('conges', JSON.stringify(conges));
+        
+        const emp = employes.find(e => e.id === conge.employe_id);
+        addNotification('conge', 'Congé refusé', `Le congé de ${emp.nom} ${emp.prenom} a été refusé`);
+        
+        refreshCurrentTab();
+        showAlert('Congé refusé', 'warning');
+    }
+}
+
+function annulerConge(id) {
+    if (confirm('Annuler cette demande de congé ?')) {
+        conges = conges.filter(c => c.id !== id);
+        localStorage.setItem('conges', JSON.stringify(conges));
+        loadMesConges();
+        showAlert('Demande annulée', 'warning');
+    }
+}
+
+function voirConge(id) {
+    const conge = conges.find(c => c.id === id);
+    if (conge) {
+        const emp = employes.find(e => e.id === conge.employe_id);
+        const typeLabels = {
+            'paye': 'Congé payé',
+            'exceptionnel': 'Congé exceptionnel',
+            'sans_solde': 'Congé sans solde',
+            'mariage': 'Congé mariage',
+            'naissance': 'Congé naissance',
+            'deces': 'Congé décès'
+        };
+        alert(`Demande de congé\nEmployé: ${emp.nom} ${emp.prenom}\nType: ${typeLabels[conge.type]}\nPériode: du ${conge.date_debut} au ${conge.date_fin}\nDurée: ${conge.duree} jours\nStatut: ${conge.statut}\nCommentaire: ${conge.commentaire || 'Aucun'}`);
+    }
+}
+
+// =============================================
+// ABSENCES ET RETARDS
+// =============================================
+
+function loadMesAbsences() {
+    const list = document.getElementById('mes-declarations-list');
+    const filtreType = document.getElementById('filtreTypeDeclaration')?.value || 'all';
+    const filtreStatut = document.getElementById('filtreStatutDeclaration')?.value || 'all';
+    const filtreMois = document.getElementById('filtreMoisDeclaration')?.value || '';
+    
+    let declarations = [];
+    
+    if (filtreType === 'all' || filtreType === 'absence') {
+        declarations = declarations.concat(absences.filter(a => a.employe_id === currentUser.id));
+    }
+    if (filtreType === 'all' || filtreType === 'retard') {
+        declarations = declarations.concat(retards.filter(r => r.employe_id === currentUser.id));
+    }
+    
+    if (filtreStatut !== 'all') {
+        declarations = declarations.filter(d => d.statut === filtreStatut);
+    }
+    
+    if (filtreMois) {
+        declarations = declarations.filter(d => d.date_debut?.startsWith(filtreMois) || d.date?.startsWith(filtreMois));
+    }
+    
+    // Stats
+    const moisActuel = new Date().toISOString().slice(0,7);
+    const absMois = absences.filter(a => a.employe_id === currentUser.id && a.date_debut?.startsWith(moisActuel))
+                           .reduce((sum, a) => sum + a.duree, 0);
+    const retardMois = retards.filter(r => r.employe_id === currentUser.id && r.date?.startsWith(moisActuel))
+                              .reduce((sum, r) => sum + r.minutes, 0);
+    const totalDeductions = absences.filter(a => a.employe_id === currentUser.id && a.statut === 'valide')
+                                   .reduce((sum, a) => sum + (a.impact_financier || 0), 0) +
+                           retards.filter(r => r.employe_id === currentUser.id && r.statut === 'valide')
+                                 .reduce((sum, r) => sum + (r.impact_financier || 0), 0);
+    
+    document.getElementById('absence-mois').textContent = absMois;
+    document.getElementById('retard-mois').textContent = retardMois;
+    document.getElementById('absence-attente').textContent = 
+        absences.filter(a => a.employe_id === currentUser.id && a.statut === 'en_attente').length +
+        retards.filter(r => r.employe_id === currentUser.id && r.statut === 'en_attente').length;
+    document.getElementById('absence-deductions').textContent = totalDeductions;
+    
+    if (declarations.length === 0) {
+        list.innerHTML = '<tr><td colspan="8" class="text-center">Aucune déclaration</td></tr>';
+        return;
+    }
+    
+    // Trier par date
+    declarations.sort((a, b) => new Date(b.date_debut || b.date) - new Date(a.date_debut || a.date));
+    
+    list.innerHTML = declarations.map(d => {
+        if ('minutes' in d) {
+            // C'est un retard
+            return `
+                <tr>
+                    <td><span class="badge badge-retard">⏰ Retard</span></td>
+                    <td>${d.date}</td>
+                    <td>${d.heure_arrivee}</td>
+                    <td>${d.minutes} min</td>
+                    <td><span class="badge ${d.justificatif === 'oui' ? 'bg-success' : 'bg-danger'}">${d.justificatif}</span></td>
+                    <td><span class="badge-statut ${getBadgeClass(d.statut)}">${d.statut}</span></td>
+                    <td>${d.impact_financier || 0} MAD</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="voirAbsence(${d.id}, 'retard')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        } else {
+            // C'est une absence
+            const typeLabels = {
+                'maladie': 'Maladie',
+                'injustifiee': 'Absence injustifiée',
+                'autre': 'Autre'
+            };
+            return `
+                <tr>
+                    <td><span class="badge badge-absence">⚠️ Absence</span></td>
+                    <td>${d.date_debut}</td>
+                    <td>Du ${d.date_debut} au ${d.date_fin}</td>
+                    <td>${d.duree} jours</td>
+                    <td><span class="badge ${d.justificatif === 'oui' ? 'bg-success' : 'bg-danger'}">${d.justificatif}</span></td>
+                    <td><span class="badge-statut ${getBadgeClass(d.statut)}">${d.statut}</span></td>
+                    <td>${d.impact_financier || 0} MAD</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="voirAbsence(${d.id}, 'absence')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+    }).join('');
+}
+
+function loadToutesAbsences() {
+    const list = document.getElementById('toutes-absences-list');
+    const filtreEmploye = document.getElementById('filtreEmployeAbsence')?.value || 'all';
+    const filtreDept = document.getElementById('filtreDeptAbsence')?.value || 'all';
+    const filtreType = document.getElementById('filtreTypeAbsenceGestion')?.value || 'all';
+    const filtreStatut = document.getElementById('filtreStatutAbsenceGestion')?.value || 'all';
+    const search = document.getElementById('searchAbsenceGestion')?.value.toLowerCase() || '';
+    
+    let toutes = [];
+    
+    if (filtreType === 'all' || filtreType === 'absence') {
+        toutes = toutes.concat(absences);
+    }
+    if (filtreType === 'all' || filtreType === 'retard') {
+        toutes = toutes.concat(retards);
+    }
+    
+    if (filtreEmploye !== 'all') {
+        toutes = toutes.filter(d => d.employe_id == filtreEmploye);
+    }
+    if (filtreStatut !== 'all') {
+        toutes = toutes.filter(d => d.statut === filtreStatut);
+    }
+    
+    // Stats
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('stats-absence-aujourdhui').textContent = 
+        absences.filter(a => a.date_debut <= today && a.date_fin >= today && a.statut === 'valide').length +
+        retards.filter(r => r.date === today && r.statut === 'valide').length;
+    document.getElementById('stats-absence-attente').textContent = 
+        absences.filter(a => a.statut === 'en_attente').length +
+        retards.filter(r => r.statut === 'en_attente').length;
+    document.getElementById('stats-absence-nonjustifiee').textContent = 
+        absences.filter(a => a.justificatif === 'non' && a.statut === 'valide').length +
+        retards.filter(r => r.justificatif === 'non' && r.statut === 'valide').length;
+    document.getElementById('stats-retards-total').textContent = 
+        retards.filter(r => r.statut === 'valide').reduce((sum, r) => sum + r.minutes, 0) + ' min';
+    document.getElementById('stats-absence-deductions').textContent = 
+        absences.filter(a => a.statut === 'valide').reduce((sum, a) => sum + (a.impact_financier || 0), 0) +
+        retards.filter(r => r.statut === 'valide').reduce((sum, r) => sum + (r.impact_financier || 0), 0) + ' MAD';
+    
+    // Remplir les filtres
+    const selectEmploye = document.getElementById('filtreEmployeAbsence');
+    if (selectEmploye) {
+        selectEmploye.innerHTML = '<option value="all">Tous employés</option>' + 
+            employes.map(e => `<option value="${e.id}">${e.nom} ${e.prenom}</option>`).join('');
+    }
+    
+    const selectDept = document.getElementById('filtreDeptAbsence');
+    if (selectDept) {
+        selectDept.innerHTML = '<option value="all">Tous départements</option>' + 
+            departements.map(d => `<option value="${d.id}">${d.nom}</option>`).join('');
+    }
+    
+    if (toutes.length === 0) {
+        list.innerHTML = '<tr><td colspan="10" class="text-center">Aucune donnée</td></tr>';
+        return;
+    }
+    
+    // Trier par date
+    toutes.sort((a, b) => new Date(b.date_debut || b.date) - new Date(a.date_debut || a.date));
+    
+    list.innerHTML = toutes.map(d => {
+        const emp = employes.find(e => e.id === d.employe_id);
+        const poste = postes.find(p => p.id === emp?.poste_id);
+        const dept = departements.find(d => d.id === emp?.departement_id);
+        
+        if (search && !emp?.nom.toLowerCase().includes(search) && !emp?.prenom.toLowerCase().includes(search)) return '';
+        
+        if (filtreDept !== 'all' && dept?.id != filtreDept) return '';
+        
+        if ('minutes' in d) {
+            // Retard
+            return `
+                <tr>
+                    <td><strong>${emp ? emp.nom + ' ' + emp.prenom : 'Inconnu'}</strong></td>
+                    <td>${poste ? poste.nom : ''}</td>
+                    <td>${dept ? dept.nom : ''}</td>
+                    <td><span class="badge badge-retard">Retard</span></td>
+                    <td>${d.date}</td>
+                    <td>${d.minutes} min</td>
+                    <td><span class="badge ${d.justificatif === 'oui' ? 'bg-success' : 'bg-danger'}">${d.justificatif}</span></td>
+                    <td><span class="badge-statut ${getBadgeClass(d.statut)}">${d.statut}</span></td>
+                    <td>${d.impact_financier || 0} MAD</td>
+                    <td>
+                        ${d.statut === 'en_attente' ? `
+                            <button class="btn btn-sm btn-success" onclick="validerRetard(${d.id})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="refuserRetard(${d.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-sm btn-primary" onclick="voirAbsence(${d.id}, 'retard')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        } else {
+            // Absence
+            const typeLabels = {
+                'maladie': 'Maladie',
+                'injustifiee': 'Injustifiée',
+                'autre': 'Autre'
+            };
+            return `
+                <tr>
+                    <td><strong>${emp ? emp.nom + ' ' + emp.prenom : 'Inconnu'}</strong></td>
+                    <td>${poste ? poste.nom : ''}</td>
+                    <td>${dept ? dept.nom : ''}</td>
+                    <td><span class="badge badge-absence">${typeLabels[d.type] || d.type}</span></td>
+                    <td>${d.date_debut}</td>
+                    <td>${d.duree} jours</td>
+                    <td><span class="badge ${d.justificatif === 'oui' ? 'bg-success' : 'bg-danger'}">${d.justificatif}</span></td>
+                    <td><span class="badge-statut ${getBadgeClass(d.statut)}">${d.statut}</span></td>
+                    <td>${d.impact_financier || 0} MAD</td>
+                    <td>
+                        ${d.statut === 'en_attente' ? `
+                            <button class="btn btn-sm btn-success" onclick="validerAbsence(${d.id})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="refuserAbsence(${d.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-sm btn-primary" onclick="voirAbsence(${d.id}, 'absence')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+    }).join('');
+}
+
+function calculerDureeAbsence() {
+    const debut = document.getElementById('absDateDebut').value;
+    const fin = document.getElementById('absDateFin').value;
+    
+    if (debut && fin) {
+        const d1 = new Date(debut);
+        const d2 = new Date(fin);
+        const diffTime = Math.abs(d2 - d1);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+        document.getElementById('absDuree').value = diffDays;
+    }
+}
+
+function toggleAbsenceFields() {
+    const type = document.getElementById('absType').value;
+    const justificatif = document.getElementById('absJustificatif');
+    
+    if (type === 'maladie') {
+        justificatif.value = 'oui';
+    }
+}
+
+function addAbsence() {
+    const duree = parseInt(document.getElementById('absDuree').value) || 0;
+    const employeId = parseInt(document.getElementById('absEmploye').value);
+    const type = document.getElementById('absType').value;
+    const justificatif = document.getElementById('absJustificatif').value;
+    
+    const emp = employes.find(e => e.id === employeId);
+    const salaireJournalier = emp.salaire_base / 22;
+    let impact = 0;
+    
+    if (type === 'injustifiee' && justificatif === 'non') {
+        impact = salaireJournalier * duree * 0.15;
+    }
+    
+    const newAbsence = {
+        id: Date.now(),
+        employe_id: employeId,
+        type: type,
+        date_debut: document.getElementById('absDateDebut').value,
+        date_fin: document.getElementById('absDateFin').value,
+        duree: duree,
+        justificatif: justificatif,
+        commentaire: document.getElementById('absCommentaire').value,
+        statut: 'en_attente',
+        date_validation: null,
+        valide_par: null,
+        impact_financier: Math.round(impact)
+    };
+    
+    absences.unshift(newAbsence);
+    localStorage.setItem('absences', JSON.stringify(absences));
+    
+    addNotification('absence', 'Nouvelle déclaration d\'absence', 
+        `${emp.nom} ${emp.prenom} a déclaré une absence de ${duree} jours`);
+    
+    bootstrap.Modal.getInstance(document.getElementById('addAbsenceModal')).hide();
+    refreshCurrentTab();
+    showAlert('Déclaration soumise avec succès');
+}
+
+function validerAbsence(id) {
+    const absence = absences.find(a => a.id === id);
+    if (absence) {
+        absence.statut = 'valide';
+        absence.date_validation = new Date().toISOString().split('T')[0];
+        absence.valide_par = currentUser.id;
+        
+        localStorage.setItem('absences', JSON.stringify(absences));
+        
+        const emp = employes.find(e => e.id === absence.employe_id);
+        addNotification('absence', 'Absence validée', `L'absence de ${emp.nom} ${emp.prenom} a été validée`);
+        
+        // Vérifier GAP
+        const today = new Date().toISOString().split('T')[0];
+        if (absence.date_debut <= today && absence.date_fin >= today) {
+            verifierGap(absence);
+        }
+        
+        refreshCurrentTab();
+        showAlert('Absence validée');
+    }
+}
+
+function refuserAbsence(id) {
+    const absence = absences.find(a => a.id === id);
+    if (absence) {
+        absence.statut = 'refuse';
+        absence.date_validation = new Date().toISOString().split('T')[0];
+        absence.valide_par = currentUser.id;
+        
+        localStorage.setItem('absences', JSON.stringify(absences));
+        
+        const emp = employes.find(e => e.id === absence.employe_id);
+        addNotification('absence', 'Absence refusée', `L'absence de ${emp.nom} ${emp.prenom} a été refusée`);
+        
+        refreshCurrentTab();
+        showAlert('Absence refusée', 'warning');
+    }
+}
+
+function calculerRetard() {
+    const heureArrivee = document.getElementById('retardHeure').value;
+    if (heureArrivee) {
+        const [heures, minutes] = heureArrivee.split(':').map(Number);
+        const retardMinutes = (heures * 60 + minutes) - (9 * 60); // 9h00 début
+        if (retardMinutes > 0) {
+            document.getElementById('retardMinutes').value = retardMinutes;
+        } else {
+            document.getElementById('retardMinutes').value = 0;
+        }
+    }
+}
+
+function addRetard() {
+    const minutes = parseInt(document.getElementById('retardMinutes').value) || 0;
+    const employeId = parseInt(document.getElementById('retardEmploye').value);
+    const justificatif = document.getElementById('retardJustificatif').value;
+    
+    const emp = employes.find(e => e.id === employeId);
+    const salaireJournalier = emp.salaire_base / 22;
+    const salaireHoraire = salaireJournalier / 8;
+    let impact = 0;
+    
+    if (justificatif === 'non') {
+        impact = (salaireHoraire / 60) * minutes * 0.5; // Pénalité 50% du taux horaire
+    }
+    
+    const newRetard = {
+        id: Date.now(),
+        employe_id: employeId,
+        date: document.getElementById('retardDate').value,
+        heure_arrivee: document.getElementById('retardHeure').value,
+        minutes: minutes,
+        justificatif: justificatif,
+        commentaire: document.getElementById('retardCommentaire').value,
+        statut: 'en_attente',
+        date_validation: null,
+        valide_par: null,
+        impact_financier: Math.round(impact)
+    };
+    
+    retards.unshift(newRetard);
+    localStorage.setItem('retards', JSON.stringify(retards));
+    
+    addNotification('retard', 'Nouveau retard signalé', 
+        `${emp.nom} ${emp.prenom} a ${minutes} minutes de retard`);
+    
+    bootstrap.Modal.getInstance(document.getElementById('addRetardModal')).hide();
+    refreshCurrentTab();
+    showAlert('Retard signalé avec succès');
+}
+
+function validerRetard(id) {
+    const retard = retards.find(r => r.id === id);
+    if (retard) {
+        retard.statut = 'valide';
+        retard.date_validation = new Date().toISOString().split('T')[0];
+        retard.valide_par = currentUser.id;
+        
+        localStorage.setItem('retards', JSON.stringify(retards));
+        
+        const emp = employes.find(e => e.id === retard.employe_id);
+        addNotification('retard', 'Retard validé', `Le retard de ${emp.nom} ${emp.prenom} a été validé`);
+        
+        refreshCurrentTab();
+        showAlert('Retard validé');
+    }
+}
+
+function refuserRetard(id) {
+    const retard = retards.find(r => r.id === id);
+    if (retard) {
+        retard.statut = 'refuse';
+        retard.date_validation = new Date().toISOString().split('T')[0];
+        retard.valide_par = currentUser.id;
+        
+        localStorage.setItem('retards', JSON.stringify(retards));
+        
+        const emp = employes.find(e => e.id === retard.employe_id);
+        addNotification('retard', 'Retard refusé', `Le retard de ${emp.nom} ${emp.prenom} a été refusé`);
+        
+        refreshCurrentTab();
+        showAlert('Retard refusé', 'warning');
+    }
+}
+
+function voirAbsence(id, type) {
+    if (type === 'retard') {
+        const r = retards.find(r => r.id === id);
+        if (r) {
+            const emp = employes.find(e => e.id === r.employe_id);
+            alert(`Retard\nEmployé: ${emp.nom} ${emp.prenom}\nDate: ${r.date}\nHeure arrivée: ${r.heure_arrivee}\nMinutes: ${r.minutes}\nJustificatif: ${r.justificatif}\nStatut: ${r.statut}\nImpact: ${r.impact_financier} MAD\nCommentaire: ${r.commentaire || 'Aucun'}`);
+        }
+    } else {
+        const a = absences.find(a => a.id === id);
+        if (a) {
+            const emp = employes.find(e => e.id === a.employe_id);
+            alert(`Absence\nEmployé: ${emp.nom} ${emp.prenom}\nType: ${a.type}\nPériode: du ${a.date_debut} au ${a.date_fin}\nDurée: ${a.duree} jours\nJustificatif: ${a.justificatif}\nStatut: ${a.statut}\nImpact: ${a.impact_financier} MAD\nCommentaire: ${a.commentaire || 'Aucun'}`);
+        }
+    }
+}
+
+// =============================================
+// CALENDRIER
+// =============================================
+
+function loadCalendar() {
+    const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    document.getElementById('current-month').textContent = mois[currentMonth] + ' ' + currentYear;
+    
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    
+    let calendar = '';
+    
+    // Jours de la semaine
+    const jours = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+    jours.forEach(j => {
+        calendar += `<div class="text-center fw-bold py-2">${j}</div>`;
+    });
+    
+    // Cases vides avant le premier jour
+    for (let i = 0; i < (firstDay === 0 ? 6 : firstDay - 1); i++) {
+        calendar += '<div class="calendar-day"></div>';
+    }
+    
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = dateStr === todayStr;
+        
+        // Chercher les événements
+        const congesJour = conges.filter(c => 
+            c.date_debut <= dateStr && c.date_fin >= dateStr && c.statut === 'valide'
+        );
+        
+        const absencesJour = absences.filter(a => 
+            a.date_debut <= dateStr && a.date_fin >= dateStr && a.statut === 'valide'
+        );
+        
+        const retardsJour = retards.filter(r => r.date === dateStr && r.statut === 'valide');
+        
+        calendar += `
+            <div class="calendar-day ${isToday ? 'today' : ''}">
+                <div class="day-number">${d}</div>
+                ${congesJour.map(c => {
+                    const emp = employes.find(e => e.id === c.employe_id);
+                    return `<div class="conge-event">🏖️ ${emp.nom} ${emp.prenom}</div>`;
+                }).join('')}
+                ${absencesJour.map(a => {
+                    const emp = employes.find(e => e.id === a.employe_id);
+                    return `<div class="absence-event">⚠️ ${emp.nom} ${emp.prenom}</div>`;
+                }).join('')}
+                ${retardsJour.map(r => {
+                    const emp = employes.find(e => e.id === r.employe_id);
+                    return `<div class="absence-event">⏰ ${emp.nom} ${emp.prenom} (${r.minutes}min)</div>`;
+                }).join('')}
+            </div>
+        `;
+    }
+    
+    document.getElementById('calendar-grid').innerHTML = calendar;
+}
+
+function changeMonth(delta) {
+    currentMonth += delta;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    loadCalendar();
+}
+
+// =============================================
+// GAPS
+// =============================================
+
+function loadGaps() {
+    const today = new Date().toISOString().split('T')[0];
+    const gaps = absences.filter(a => {
+        return a.date_debut <= today && a.date_fin >= today && 
+               a.statut === 'valide' && 
+               !remplacements.some(r => r.absence_id === a.id);
+    });
+    
+    const list = document.getElementById('gaps-list');
+    document.getElementById('badge-gaps').textContent = gaps.length;
+    
+    if (gaps.length === 0) {
+        list.innerHTML = '<p class="text-center p-4 text-muted">✅ Aucun gap critique</p>';
+        return;
+    }
+    
+    list.innerHTML = gaps.map(g => {
+        const emp = employes.find(e => e.id === g.employe_id);
+        const poste = postes.find(p => p.id === emp?.poste_id);
+        const dept = departements.find(d => d.id === emp?.departement_id);
+        const remplacantsDispo = employes.filter(e => 
+            e.departement_id === emp?.departement_id && 
+            e.poste_id === emp?.poste_id &&
+            e.id !== emp?.id && 
+            e.statut === 'actif'
+        ).length;
+        
+        return `
+            <div class="gap-alert">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <strong>⚠️ Poste non couvert : ${poste?.nom || 'N/A'}</strong><br>
+                        <strong>${emp ? emp.nom + ' ' + emp.prenom : 'Inconnu'}</strong> - ${dept ? dept.nom : 'N/A'}<br>
+                        <small>Absent du ${g.date_debut} au ${g.date_fin}</small>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn btn-primary" onclick="openRemplacementModal(${g.id}, ${emp?.id})">
+                            <i class="fas fa-user-plus me-2"></i>Trouver remplaçant (${remplacantsDispo} dispos)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function verifierGap(absence) {
+    const today = new Date().toISOString().split('T')[0];
+    if (absence.date_debut <= today && absence.date_fin >= today) {
+        const emp = employes.find(e => e.id === absence.employe_id);
+        addNotification('gap', '🚨 GAP CRITIQUE', 
+            `${emp?.nom || ''} ${emp?.prenom || ''} est absent sans remplaçant`,
+            'urgente');
+        loadGaps();
+    }
+}
+
+function openRemplacementModal(absenceId, employeId) {
+    document.getElementById('rempAbsenceId').value = absenceId;
+    document.getElementById('rempDate').valueAsDate = new Date();
+    
+    const select = document.getElementById('rempEmploye');
+    const emp = employes.find(e => e.id === employeId);
+    const remplacants = employes.filter(e => 
+        e.departement_id === emp?.departement_id && 
+        e.poste_id === emp?.poste_id &&
+        e.id !== employeId && 
+        e.statut === 'actif'
+    );
+    
+    select.innerHTML = '<option value="">Sélectionner</option>' + 
+        remplacants.map(e => `<option value="${e.id}">${e.nom} ${e.prenom}</option>`).join('');
+    
+    new bootstrap.Modal(document.getElementById('remplacementModal')).show();
+}
+
+function assignerRemplacant() {
+    const remplacement = {
+        id: Date.now(),
+        absence_id: parseInt(document.getElementById('rempAbsenceId').value),
+        remplacant_id: parseInt(document.getElementById('rempEmploye').value),
+        date_remplacement: document.getElementById('rempDate').value,
+        statut: 'assigne',
+        created_by: currentUser.id,
+        date: new Date().toISOString()
+    };
+    
+    remplacements.push(remplacement);
+    localStorage.setItem('remplacements', JSON.stringify(remplacements));
+    
+    const remplacant = employes.find(e => e.id === remplacement.remplacant_id);
+    addNotification('success', 'Mission de remplacement', 
+        `${remplacant?.nom || ''} ${remplacant?.prenom || ''} a été assigné comme remplaçant`);
+    
+    bootstrap.Modal.getInstance(document.getElementById('remplacementModal')).hide();
+    loadGaps();
+    showAlert('Remplaçant assigné avec succès');
+}
+
+// =============================================
+// NOTIFICATIONS
+// =============================================
+
+function loadNotifications() {
+    const list = document.getElementById('notifications-full-list');
+    const userNotifs = notifications.filter(n => n.employe_id === currentUser.id);
+    
+    if (userNotifs.length === 0) {
+        list.innerHTML = '<p class="text-center p-4 text-muted">Aucune notification</p>';
+        return;
+    }
+    
+    list.innerHTML = userNotifs.map(n => `
+        <div class="notification-item ${!n.lu ? 'unread' : ''}" onclick="markAsRead(${n.id})">
+            <div class="d-flex gap-3">
+                <div class="notification-icon" style="background: ${getNotificationColor(n.type)}">
+                    ${getNotificationIcon(n.type)}
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between">
+                        <strong>${n.titre}</strong>
+                        <small class="text-muted">${timeAgo(n.date)}</small>
+                    </div>
+                    <p class="mb-1">${n.message}</p>
+                    ${n.priorite === 'urgente' ? '<span class="badge bg-danger">URGENT</span>' : ''}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterNotifications(filter) {
+    const items = document.querySelectorAll('#notifications-full-list .notification-item');
+    
+    items.forEach(item => {
+        switch(filter) {
+            case 'all':
+                item.style.display = 'block';
+                break;
+            case 'conge':
+                item.style.display = item.innerHTML.includes('🏖️') ? 'block' : 'none';
+                break;
+            case 'absence':
+                item.style.display = item.innerHTML.includes('⚠️') ? 'block' : 'none';
+                break;
+            case 'retard':
+                item.style.display = item.innerHTML.includes('⏰') ? 'block' : 'none';
+                break;
+            case 'gap':
+                item.style.display = item.innerHTML.includes('GAP') ? 'block' : 'none';
+                break;
+        }
+    });
+}
+
+// =============================================
+// CONFIGURATION
+// =============================================
+
+function loadConfiguration() {
+    const list = document.getElementById('types-absence-list');
+    
+    list.innerHTML = typesAbsence.map(t => `
+        <tr>
+            <td>${t.nom}</td>
+            <td>
+                <span class="badge ${t.categorie === 'conge' ? 'bg-info' : t.categorie === 'retard' ? 'bg-warning' : 'bg-secondary'}">
+                    ${t.categorie === 'conge' ? 'Congé' : t.categorie === 'retard' ? 'Retard' : 'Absence'}
+                </span>
+            </td>
+            <td>
+                <span class="badge ${t.deductible ? 'bg-danger' : 'bg-success'}">
+                    ${t.deductible ? 'Oui' : 'Non'}
+                </span>
+            </td>
+            <td>
+                ${t.deductible ? 
+                  `<input type="number" class="form-control form-control-sm" style="width: 80px;" 
+                          value="${t.pourcentage}" onchange="updatePourcentage(${t.id}, this.value)">` : 
+                  '0%'}
+            </td>
+            <td>${t.justificatif ? 'Oui' : 'Non'}</td>
+            <td>${t.duree_max ? t.duree_max + ' jours' : 'Illimité'}</td>
+            <td>
+                <button class="btn btn-sm btn-primary" onclick="editTypeAbsence(${t.id})">
+                    <i class="fas fa-edit"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+    
+    // Configuration départements
+    const configDept = document.getElementById('config-departements');
+    configDept.innerHTML = `
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Département</th>
+                        <th>Responsable</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${departements.map(d => {
+                        const resp = employes.find(e => e.id === d.responsable_id);
+                        return `
+                            <tr>
+                                <td>${d.nom}</td>
+                                <td>
+                                    <select class="form-select" onchange="updateResponsable(${d.id}, this.value)">
+                                        <option value="">Sélectionner</option>
+                                        ${employes.filter(e => e.departement_id === d.id).map(e => 
+                                            `<option value="${e.id}" ${e.id === d.responsable_id ? 'selected' : ''}>${e.nom} ${e.prenom}</option>`
+                                        ).join('')}
+                                    </select>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+function updatePourcentage(id, value) {
+    const type = typesAbsence.find(t => t.id === id);
+    if (type) {
+        type.pourcentage = parseFloat(value);
+        localStorage.setItem('typesAbsence', JSON.stringify(typesAbsence));
+        showAlert('Pourcentage mis à jour');
+    }
+}
+
+function updateResponsable(deptId, respId) {
+    const dept = departements.find(d => d.id === deptId);
+    if (dept) {
+        dept.responsable_id = respId ? parseInt(respId) : null;
+        localStorage.setItem('departements', JSON.stringify(departements));
+        showAlert('Responsable mis à jour');
+    }
+}
+
+function editTypeAbsence(id) {
+    alert('Fonction d\'édition à implémenter');
+}
+
+function saveSettings() {
+    localStorage.setItem('congeAnnuel', document.getElementById('congeAnnuel')?.value || 25);
+    localStorage.setItem('heureDebut', document.getElementById('heureDebut')?.value || '09:00');
+    localStorage.setItem('heureFin', document.getElementById('heureFin')?.value || '18:00');
+    
+    showAlert('Paramètres sauvegardés');
+}
+
+// =============================================
+// RAPPORTS
+// =============================================
+
+function loadRapport(type) {
+    // Mettre à jour les tabs
+    document.querySelectorAll('.internal-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    const titles = {
+        'conge': 'Rapport des congés',
+        'absence': 'Rapport des absences',
+        'retard': 'Rapport des retards',
+        'departement': 'Rapport par département'
+    };
+    document.getElementById('rapport-title').textContent = titles[type];
+    
+    if (type === 'conge') {
+        document.getElementById('rapport-header').innerHTML = `
+            <tr>
+                <th>Mois</th>
+                <th>Total demandes</th>
+                <th>Validés</th>
+                <th>Refusés</th>
+                <th>En attente</th>
+                <th>Jours pris</th>
+            </tr>
+        `;
+        
+        const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+        const rapport = mois.map((m, i) => {
+            const congesMois = conges.filter(c => {
+                const date = new Date(c.date_demande);
+                return date.getMonth() === i;
+            });
+            
+            const total = congesMois.length;
+            const valides = congesMois.filter(c => c.statut === 'valide').length;
+            const refuses = congesMois.filter(c => c.statut === 'refuse').length;
+            const attente = congesMois.filter(c => c.statut === 'en_attente').length;
+            const jours = congesMois.filter(c => c.statut === 'valide').reduce((sum, c) => sum + c.duree, 0);
+            
+            return `
+                <tr>
+                    <td>${m}</td>
+                    <td>${total}</td>
+                    <td>${valides}</td>
+                    <td>${refuses}</td>
+                    <td>${attente}</td>
+                    <td>${jours} jours</td>
+                </tr>
+            `;
+        }).join('');
+        
+        document.getElementById('rapport-body').innerHTML = rapport;
+        
+    } else if (type === 'absence') {
+        document.getElementById('rapport-header').innerHTML = `
+            <tr>
+                <th>Mois</th>
+                <th>Total absences</th>
+                <th>Maladies</th>
+                <th>Injustifiées</th>
+                <th>Jours perdus</th>
+                <th>Déductions</th>
+            </tr>
+        `;
+        
+        const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin'];
+        const rapport = mois.map((m, i) => {
+            const absMois = absences.filter(a => {
+                const date = new Date(a.date_debut);
+                return date.getMonth() === i && a.statut === 'valide';
+            });
+            
+            const total = absMois.length;
+            const maladies = absMois.filter(a => a.type === 'maladie').length;
+            const injustifiees = absMois.filter(a => a.type === 'injustifiee').length;
+            const jours = absMois.reduce((sum, a) => sum + a.duree, 0);
+            const deductions = absMois.reduce((sum, a) => sum + (a.impact_financier || 0), 0);
+            
+            return `
+                <tr>
+                    <td>${m}</td>
+                    <td>${total}</td>
+                    <td>${maladies}</td>
+                    <td>${injustifiees}</td>
+                    <td>${jours} jours</td>
+                    <td>${deductions} MAD</td>
+                </tr>
+            `;
+        }).join('');
+        
+        document.getElementById('rapport-body').innerHTML = rapport;
+        
+    } else if (type === 'retard') {
+        document.getElementById('rapport-header').innerHTML = `
+            <tr>
+                <th>Mois</th>
+                <th>Nombre retards</th>
+                <th>Minutes totales</th>
+                <th>Moyenne/retard</th>
+                <th>Déductions</th>
+            </tr>
+        `;
+        
+        const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin'];
+        const rapport = mois.map((m, i) => {
+            const retardsMois = retards.filter(r => {
+                const date = new Date(r.date);
+                return date.getMonth() === i && r.statut === 'valide';
+            });
+            
+            const total = retardsMois.length;
+            const minutes = retardsMois.reduce((sum, r) => sum + r.minutes, 0);
+            const moyenne = total > 0 ? Math.round(minutes / total) : 0;
+            const deductions = retardsMois.reduce((sum, r) => sum + (r.impact_financier || 0), 0);
+            
+            return `
+                <tr>
+                    <td>${m}</td>
+                    <td>${total}</td>
+                    <td>${minutes} min</td>
+                    <td>${moyenne} min</td>
+                    <td>${deductions} MAD</td>
+                </tr>
+            `;
+        }).join('');
+        
+        document.getElementById('rapport-body').innerHTML = rapport;
+        
+    } else {
+        document.getElementById('rapport-header').innerHTML = `
+            <tr>
+                <th>Département</th>
+                <th>Employés</th>
+                <th>Congés (jours)</th>
+                <th>Absences (jours)</th>
+                <th>Retards (min)</th>
+                <th>Déductions</th>
+            </tr>
+        `;
+        
+        const rapport = departements.map(d => {
+            const empDept = employes.filter(e => e.departement_id === d.id);
+            const congesDept = conges.filter(c => 
+                empDept.some(e => e.id === c.employe_id) && c.statut === 'valide'
+            ).reduce((sum, c) => sum + c.duree, 0);
+            
+            const absencesDept = absences.filter(a => 
+                empDept.some(e => e.id === a.employe_id) && a.statut === 'valide'
+            ).reduce((sum, a) => sum + a.duree, 0);
+            
+            const retardsDept = retards.filter(r => 
+                empDept.some(e => e.id === r.employe_id) && r.statut === 'valide'
+            ).reduce((sum, r) => sum + r.minutes, 0);
+            
+            const deductions = 
+                absences.filter(a => empDept.some(e => e.id === a.employe_id) && a.statut === 'valide')
+                       .reduce((sum, a) => sum + (a.impact_financier || 0), 0) +
+                retards.filter(r => empDept.some(e => e.id === r.employe_id) && r.statut === 'valide')
+                      .reduce((sum, r) => sum + (r.impact_financier || 0), 0);
+            
+            return `
+                <tr>
+                    <td><strong>${d.nom}</strong></td>
+                    <td>${empDept.length}</td>
+                    <td>${congesDept} j</td>
+                    <td>${absencesDept} j</td>
+                    <td>${retardsDept} min</td>
+                    <td>${deductions} MAD</td>
+                </tr>
+            `;
+        }).join('');
+        
+        document.getElementById('rapport-body').innerHTML = rapport;
+    }
+    
+    // Stats générales
+    const totalEmployes = employes.length;
+    const totalConges = conges.filter(c => c.statut === 'valide').reduce((sum, c) => sum + c.duree, 0);
+    const totalAbsences = absences.filter(a => a.statut === 'valide').reduce((sum, a) => sum + a.duree, 0);
+    const totalRetards = retards.filter(r => r.statut === 'valide').reduce((sum, r) => sum + r.minutes, 0);
+    const totalDeductions = 
+        absences.filter(a => a.statut === 'valide').reduce((sum, a) => sum + (a.impact_financier || 0), 0) +
+        retards.filter(r => r.statut === 'valide').reduce((sum, r) => sum + (r.impact_financier || 0), 0);
+    
+    document.getElementById('rapports-stats').innerHTML = `
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h6 class="text-muted">Employés</h6>
+                <h3>${totalEmployes}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h6 class="text-muted">Jours congé</h6>
+                <h3>${totalConges}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h6 class="text-muted">Jours absence</h6>
+                <h3>${totalAbsences}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h6 class="text-muted">Minutes retard</h6>
+                <h3>${totalRetards}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h6 class="text-muted">Déductions</h6>
+                <h3>${totalDeductions} MAD</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-card">
+                <h6 class="text-muted">Taux absence</h6>
+                <h3>${((totalAbsences / (totalEmployes * 20)) * 100).toFixed(1)}%</h3>
+            </div>
+        </div>
+    `;
+}
+
+// =============================================
+// PROFIL
+// =============================================
+
+function loadProfil() {
+    const user = currentUser;
+    const poste = postes.find(p => p.id === user.poste_id);
+    const dept = departements.find(d => d.id === user.departement_id);
+    
+    document.getElementById('profil-stats').innerHTML = `
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h6 class="text-muted">Matricule</h6>
+                <h5>${user.matricule}</h5>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h6 class="text-muted">Poste</h6>
+                <h5>${poste ? poste.nom : 'Non défini'}</h5>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h6 class="text-muted">Département</h6>
+                <h5>${dept ? dept.nom : 'N/A'}</h5>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h6 class="text-muted">Rôle</h6>
+                <h5>${user.role}</h5>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('profil-info').innerHTML = `
+        <tr><th style="width: 200px;">Nom complet</th><td>${user.nom} ${user.prenom}</td></tr>
+        <tr><th>Email</th><td>${user.email}</td></tr>
+        <tr><th>Téléphone</th><td>${user.telephone || 'Non renseigné'}</td></tr>
+        <tr><th>Date d'embauche</th><td>${user.date_embauche || 'Non définie'}</td></tr>
+        <tr><th>Salaire de base</th><td>${user.salaire_base} MAD</td></tr>
+        <tr><th>Solde congés</th><td>${user.solde_conge || 25} jours</td></tr>
+    `;
+    
+    // Historique congés
+    const mesConges = conges.filter(c => c.employe_id === user.id);
+    document.getElementById('profil-conges').innerHTML = mesConges.map(c => {
+        const typeLabels = {
+            'paye': 'Congé payé',
+            'exceptionnel': 'Congé exceptionnel',
+            'sans_solde': 'Congé sans solde',
+            'mariage': 'Congé mariage',
+            'naissance': 'Congé naissance',
+            'deces': 'Congé décès'
+        };
+        return `
+            <tr>
+                <td>Du ${c.date_debut} au ${c.date_fin}</td>
+                <td>${c.duree} jours</td>
+                <td><span class="badge-statut ${getBadgeClass(c.statut)}">${c.statut}</span></td>
+            </tr>
+        `;
+    }).join('') || '<tr><td colspan="3" class="text-center">Aucun congé</td></tr>';
+    
+    // Historique absences
+    const mesAbsences = absences.filter(a => a.employe_id === user.id);
+    const mesRetards = retards.filter(r => r.employe_id === user.id);
+    const toutesDeclas = [...mesAbsences, ...mesRetards].sort((a, b) => 
+        new Date(b.date_debut || b.date) - new Date(a.date_debut || a.date)
+    );
+    
+    document.getElementById('profil-absences').innerHTML = toutesDeclas.map(d => {
+        if ('minutes' in d) {
+            return `
+                <tr>
+                    <td>${d.date}</td>
+                    <td>Retard (${d.minutes} min)</td>
+                    <td>-</td>
+                    <td><span class="badge-statut ${getBadgeClass(d.statut)}">${d.statut}</span></td>
+                </tr>
+            `;
+        } else {
+            return `
+                <tr>
+                    <td>${d.date_debut}</td>
+                    <td>${d.type}</td>
+                    <td>${d.duree} jours</td>
+                    <td><span class="badge-statut ${getBadgeClass(d.statut)}">${d.statut}</span></td>
+                </tr>
+            `;
+        }
+    }).join('') || '<tr><td colspan="4" class="text-center">Aucune absence</td></tr>';
+}
+
+// =============================================
+// MON SOLDE CONGÉS
+// =============================================
+
+function loadMonSoldeConge() {
+    const soldeInitial = currentUser.solde_conge || 25;
+    const congesPris = conges.filter(c => c.employe_id === currentUser.id && c.statut === 'valide')
+                             .reduce((sum, c) => sum + c.duree, 0);
+    
+    document.getElementById('mon-solde-annuel').textContent = soldeInitial;
+    document.getElementById('mon-solde-pris').textContent = congesPris;
+    document.getElementById('mon-solde-restant').textContent = soldeInitial - congesPris;
+    
+    const detail = conges.filter(c => c.employe_id === currentUser.id && c.statut === 'valide')
+                        .map(c => `
+                            <tr>
+                                <td>Du ${c.date_debut} au ${c.date_fin}</td>
+                                <td>${c.duree} jours</td>
+                                <td><span class="badge-statut badge-valide">Validé</span></td>
+                            </tr>
+                        `).join('');
+    
+    document.getElementById('detail-conges-pris').innerHTML = detail || '<tr><td colspan="3" class="text-center">Aucun congé pris</td></tr>';
+}
+
+// =============================================
+// UTILITAIRES
+// =============================================
+
+function getBadgeClass(statut) {
+    switch(statut) {
+        case 'en_attente': return 'badge-en-attente';
+        case 'valide': return 'badge-valide';
+        case 'refuse': return 'badge-refuse';
+        default: return '';
+    }
+}
+
+function logout() {
+    if (confirm('Déconnexion ?')) {
+        location.reload();
+    }
+}
+
+function openModal(modalId) {
+    new bootstrap.Modal(document.getElementById(modalId)).show();
+}
+
+// =============================================
+// INITIALISATION
+// =============================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    initData();
+    updateNotificationBadges();
+    loadDashboard();
+    
+    // Remplir les selects des modals
+    loadEmployes();
+    loadPostes();
+    
+    // Mettre à jour toutes les 30 secondes
+    setInterval(() => {
+        updateNotificationBadges();
+        loadGaps();
+    }, 30000);
+});
+</script>
+
+<!-- Style supplémentaire -->
+<style>
+    .tab-content {
+        display: none;
+    }
+    .tab-content.active {
+        display: block;
+        animation: fadeIn 0.5s;
+    }
+    
+    .badge-retard {
+        background: #fff3cd;
+        color: #856404;
+        padding: 5px 10px;
+        border-radius: 20px;
+    }
+</style>
+
+</body>
+</html>
